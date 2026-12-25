@@ -1,8 +1,21 @@
-# MiniMax H3 with tela · Two clips in 37.59 seconds on dual RTX 4060 Ti cards
+# MiniMax H3 benchmarks on DGX Spark and dual RTX 4060 Ti GPUs
 
 > **Unofficial project by nabe2030.** This repository is independent of Sfumato AI and has no official endorsement. [Official tela source and releases → sfumato-ai/tela](https://github.com/sfumato-ai/tela)
 
-[日本語](README.ja.md) · [Reproduce the test](experiments/4060ti/README.md) · [Measurements](experiments/4060ti/results.jsonl) · [Next experiments](PLAN.md)
+[日本語](README.ja.md) · [DGX Spark results](experiments/spark/README.md) · [RTX 4060 Ti setup](experiments/4060ti/README.md) · [Measurements](experiments/4060ti/results.jsonl) · [Next experiments](PLAN.md)
+
+## DGX Spark · One MiniMax H3 clip in 22.13 seconds · 25 December 2026
+
+On one GB10, **tela cut median generation time by 53.8%**, from 47.895 s to 22.133 s. It finished sooner on all five warm seeds. We used the same weights and text prompt for both engines.
+
+| Request to file completion, median | ComfyUI 0.46.0 | tela 0.5.26 |
+|---|---:|---:|
+| Warm, five requests each | 47.895 s | 22.133 s |
+| First after server readiness, two each | 52.055 s | 22.358 s |
+
+Each clip ran for 2.33 s with stereo audio at 864×480, 56 frames, 24 fps and eight Turbo steps. All 14 files decoded. Audio levels varied and we have yet to assess visual quality, sound quality or sync. This test covers one short text prompt.
+
+[Method, prompt and limitations](experiments/spark/README.md) · [All 14 measurements](experiments/spark/results.csv)
 
 ## What is tela?
 
@@ -10,7 +23,7 @@
 
 What drew us to tela was how it handles a model larger than one card’s memory. On the first run, **38 of 50 transformer blocks stayed on the GPU**. The engine streamed the remaining 12 as needed. That let us run one H3 job on each 16 GB card. How much time would we save by running both jobs at once?
 
-## First results · 65.96 s → 37.59 s for two clips · 25 December 2026
+## Dual RTX 4060 Ti · 65.96 s → 37.59 s for two clips · 25 December 2026
 
 **Two RTX 4060 Ti 16 GB cards finished two independent clips in 37.59 seconds concurrently, versus 65.96 seconds sequentially.** This gives **1.75× throughput** or 43% less elapsed time for the pair. Each process used one GPU. We have yet to measure a single clip split across both cards.
 
@@ -42,9 +55,9 @@ Encoding took roughly twice as long per clip under concurrency. Sampling changed
 | Platform | Evidence | Next question |
 |---|---|---|
 | RTX 4060 Ti 16 GB ×2 | Measured | How does native multi-GPU scheduling compare when available? |
-| DGX Spark GB10 | Planned | On the same GPU, can tela replace ComfyUI for a matched H3 task? |
+| DGX Spark GB10 | [Measured](experiments/spark/README.md) | How do quality and latency compare on longer clips and reference inputs? |
 | AMD EVO-X2 | Feasibility only | Is a supported AMD execution path available? The [tested build](https://github.com/sfumato-ai/tela/blob/v0.5.26/native/CMakeLists.txt#L24) requires CUDA. |
 
-The [upstream release](https://github.com/sfumato-ai/tela/tree/v0.5.26#getting-started) lists DGX Spark and provides ARM64 source build instructions. Our next comparison will run the same H3 workload through ComfyUI and tela on that machine. The 1.75× figure above compares two ways of running **tela alone**.
+The [upstream release](https://github.com/sfumato-ai/tela/tree/v0.5.26#getting-started) lists DGX Spark and provides ARM64 source build instructions. The 1.75× result measures throughput across two GPUs running tela. The Spark test measures single-clip latency on one GPU.
 
 Obtain the engine and weights separately. Review the [tela license](https://github.com/sfumato-ai/tela/blob/v0.5.26/LICENSE) and [H3 model terms](https://huggingface.co/MiniMaxAI/MiniMax-H3) before use.

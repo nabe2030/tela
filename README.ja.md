@@ -1,8 +1,21 @@
-# RTX 4060 Ti 2枚でMiniMax H3の動画2本を37.59秒で生成（非公式検証）
+# MiniMax H3の生成速度を検証　DGX SparkとRTX 4060 Ti 2枚構成
 
 > **nabe2030による独立した検証です。** Sfumato AIとの提携・公認関係はありません。エンジン本体と公式リリースは [sfumato-ai/tela](https://github.com/sfumato-ai/tela) をご覧ください。
 
-[English](README.md) · [再現手順](experiments/4060ti/README.md) · [測定データ](experiments/4060ti/results.jsonl) · [次の検証計画](PLAN.md)
+[English](README.md) · [DGX Sparkの詳細](experiments/spark/README.md) · [RTX 4060 Tiの再現手順](experiments/4060ti/README.md) · [測定データ](experiments/4060ti/results.jsonl) · [次の検証計画](PLAN.md)
+
+## DGX Sparkでの動画1本の生成時間　2026年12月25日
+
+同じGB10でMiniMax H3のモデルとプロンプトをそろえ、5つのシードで比較しました。起動後の初回を除くと、**生成時間の中央値はComfyUIの47.895秒に対してtelaは22.133秒。53.8%短縮**しました。5組すべてでtelaが先に処理を終えました。
+
+| リクエストからファイル完成の確認まで | ComfyUI 0.46.0 | tela 0.5.26 |
+|---|---:|---:|
+| 常駐時の中央値（各5回） | 47.895秒 | 22.133秒 |
+| 起動完了後の初回の中央値（各2回） | 52.055秒 | 22.358秒 |
+
+テキスト入力のみ、Turbo 8ステップ、864×480、56フレーム、24 fps、ステレオ音声付きの約2.33秒の動画です。14本すべてで映像と音声をデコードできました。一部で音量差があり、画質・音質や同期は未評価です。長尺や参照画像付きの生成は今後検証します。
+
+[計測条件・プロンプト・制約](experiments/spark/README.md) · [全14件の測定値](experiments/spark/results.csv)
 
 ## telaとは
 
@@ -39,7 +52,7 @@ LinuxのKubernetes GPU Pod内でtela v0.5.26 cu128を使用しました。FL2VA 
 
 ## 今後の比較
 
-今回の1.75倍は、telaで順次生成と同時生成を比べた値です。[本家がARM64向けビルド手順を案内しているDGX Spark](https://github.com/sfumato-ai/tela/tree/v0.5.26#getting-started) では、同じGPU上で既存のComfyUIとtelaに同じH3の課題を与え、速度、メモリ使用量、出力の品質と機能を比較する予定です。
+1.75倍はRTX 4060 Ti 2枚でtelaの処理量を比べた値です。DGX SparkではGPU 1基で動画1本の生成時間を比べました。次は長尺や参照入力で品質と機能を検証します。
 
 AMD EVO-X2は対応可否から調べます。検証した版の[ビルド設定](https://github.com/sfumato-ai/tela/blob/v0.5.26/native/CMakeLists.txt#L24)はCUDAを要求しており、AMDでの動作は確認していません。
 

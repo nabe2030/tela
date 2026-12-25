@@ -2,14 +2,13 @@
 
 [Results](README.md) · [First workload](experiments/4060ti/README.md)
 
-## DGX Spark · planned
+## DGX Spark · first timing comparison complete
 
-Run both engines in isolated GPU Pods on the same GB10, one at a time. First check ARM64 build support, available storage and model hashes. Preserve the existing workflow. Publish the exact ComfyUI graph settings and matching tela arguments after validating the comparison.
+[Method and results](experiments/spark/README.md) · [Per-request data](experiments/spark/results.csv)
 
-1. Use the same text-only FL2VA case as the [4060 Ti test](experiments/4060ti/bench.py). Match checkpoint hashes, LoRA, prompt, seed list, encoder precision, VAE, sampling schedule, dense attention, generated audio, dimensions and actual frame count. Identify any unavoidable differences.
-2. Time a fresh process separately from resident runs. Measure from request acceptance through playable output for both engines. Report setup, encode, sampling, decode, file writing and total time where available. Separate queue and transfer overhead. Alternate engine order across five paired trials and document cache policy.
-3. Report unified memory usage without adding overlapping GPU and system counters. Check decode success, duration, audio sync, motion, visual artifacts and prompt adherence. Matching seeds across engines need not produce identical noise.
-4. Expand to first-frame guidance, first/last frames and Ref2VA with image, video and audio references. Record unsupported cases, failed jobs, repeated-request stability and cleanup. Decide by workflow, including quality and reliability alongside latency.
+1. Retain paired outputs for human review of motion, speech, audio levels, sync and prompt adherence. Test longer clips and more prompts.
+2. Measure first-frame guidance, first/last frames and Ref2VA with image, video and audio references. Track unsupported cases and repeated-request stability.
+3. Randomize engine order across more runs and collect comparable stage timings and unified memory measurements. Avoid counting shared allocations twice.
 
 ## AMD EVO-X2 · feasibility only
 
