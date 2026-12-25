@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 220" role="img" aria-labelledby="t">
+<title id="t">Time to finish two independent clips in seconds</title>
+<rect width="840" height="220" fill="#101e31" rx="14"/>
+<g font-family="system-ui,sans-serif" fill="#f1f5f9" font-size="19">
+<text x="28" y="38" font-weight="bold">Time to finish two clips</text>
+<text x="810" y="38" text-anchor="end" fill="#a9bed4" font-size="16">Median of 5 trials · seconds</text>
+<text x="28" y="96">Sequential</text><rect x="167" y="71" width="527.688" height="35" fill="#99b7fb" rx="4"/>
+<text x="710" y="96" font-weight="bold">65.96 s</text>
+<text x="28" y="154">Concurrent</text><rect x="167" y="129" width="300.688" height="35" fill="#59e0bc" rx="4"/>
+<text x="483" y="154" font-weight="bold">37.59 s</text>
+<text x="28" y="199" fill="#a9bed4" font-size="15">2 × RTX 4060 Ti 16 GB · One process per GPU · MiniMax H3 FL2VA · 56 frames per clip</text>
+</g></svg>
