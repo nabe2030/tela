@@ -1,12 +1,16 @@
-# tela 動画生成ベンチマーク（非公式）
+# RTX 4060 Ti 2枚でMiniMax H3の動画2本を37.59秒で生成（非公式検証）
 
 > **nabe2030による独立した検証です。** Sfumato AIとの提携・公認関係はありません。エンジン本体と公式リリースは [sfumato-ai/tela](https://github.com/sfumato-ai/tela) をご覧ください。
 
 [English](README.md) · [再現手順](experiments/4060ti/README.md) · [測定データ](experiments/4060ti/results.jsonl) · [次の検証計画](PLAN.md)
 
-MiniMax H3のモデルや入力条件をそろえ、現在ComfyUIが担っている推論処理をtelaに置き換えられるか、複数の環境で調べます。
+## telaとは
 
-## 速報　2026年12月25日
+[Sfumato AIのtela](https://github.com/sfumato-ai/tela/tree/v0.5.26) はC++20とCUDAで書かれた推論エンジンです。今回使った動画生成モデルは [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) です。重みを用意すると、`tela render` コマンドで文章からステレオ音声付きの動画を生成できます。[ローカルHTTPサーバー](https://github.com/sfumato-ai/tela/blob/v0.5.26/docs/cli.md)として動かしたり、[ComfyUIから呼び出したり](https://github.com/sfumato-ai/tela/tree/v0.5.26/comfyui)することもできます。
+
+注目したのは、GPUのメモリに収まりきらない重みの扱いです。初回のログでは、**全50ブロックのうち38ブロックがGPUに常駐**し、残り12ブロックは必要に応じて転送されていました。16GBのカード1枚でH3が動くなら、2枚に別々の動画を任せるとどれだけ時間を短縮できるのか。これが今回の検証テーマです。
+
+## 速報　動画2本の生成が65.96秒から37.59秒に（2026年12月25日）
 
 **RTX 4060 Ti 16GBを2枚使うと、独立した動画2本の完成時間が65.96秒から37.59秒に短縮されました。** 2本あたりの所要時間は43%減り、処理本数は同じ時間で換算すると1.75倍です。各GPUに1本ずつ割り当てました。動画1本を2枚に分けて処理する試験は未実施です。
 
@@ -35,6 +39,8 @@ LinuxのKubernetes GPU Pod内でtela v0.5.26 cu128を使用しました。FL2VA 
 
 ## 今後の比較
 
-次はDGX Sparkの同一GPU上で、既存のComfyUIとtelaに同じH3の課題を与えます。速度、メモリ使用量、出力の品質と機能を比較します。別の機種で得た過去の値から高速化率を出すことは避けます。
+今回の1.75倍は、telaで順次生成と同時生成を比べた値です。[本家がARM64向けビルド手順を案内しているDGX Spark](https://github.com/sfumato-ai/tela/tree/v0.5.26#getting-started) では、同じGPU上で既存のComfyUIとtelaに同じH3の課題を与え、速度、メモリ使用量、出力の品質と機能を比較する予定です。
 
 AMD EVO-X2は対応可否から調べます。検証した版の[ビルド設定](https://github.com/sfumato-ai/tela/blob/v0.5.26/native/CMakeLists.txt#L24)はCUDAを要求しており、AMDでの動作は確認していません。
+
+エンジンとモデルの重みは別途入手してください。利用条件は [telaのライセンス](https://github.com/sfumato-ai/tela/blob/v0.5.26/LICENSE) と [MiniMax H3のモデルカード](https://huggingface.co/MiniMaxAI/MiniMax-H3) で確認できます。

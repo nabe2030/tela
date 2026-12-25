@@ -1,12 +1,16 @@
-# Independent benchmarks for tela
+# MiniMax H3 with tela · Two clips in 37.59 seconds on dual RTX 4060 Ti cards
 
 > **Unofficial project by nabe2030.** This repository is independent of Sfumato AI and has no official endorsement. [Official tela source and releases → sfumato-ai/tela](https://github.com/sfumato-ai/tela)
 
 [日本語](README.ja.md) · [Reproduce the test](experiments/4060ti/README.md) · [Measurements](experiments/4060ti/results.jsonl) · [Next experiments](PLAN.md)
 
-Can tela take over inference in an existing ComfyUI video pipeline while keeping the same MiniMax H3 models, inputs and output requirements? We are testing that question across hardware configurations.
+## What is tela?
 
-## First results · 25 December 2026
+[Sfumato AI’s tela](https://github.com/sfumato-ai/tela/tree/v0.5.26) is a C++20 and CUDA inference engine. [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) is the model we ran with it. Once the weights are in place, `tela render` can turn a prompt into a video with stereo audio. The same engine can run as a [local HTTP server](https://github.com/sfumato-ai/tela/blob/v0.5.26/docs/cli.md) or connect to [ComfyUI](https://github.com/sfumato-ai/tela/tree/v0.5.26/comfyui).
+
+What drew us to tela was how it handles a model larger than one card’s memory. On the first run, **38 of 50 transformer blocks stayed on the GPU**. The engine streamed the remaining 12 as needed. That let us run one H3 job on each 16 GB card. How much time would we save by running both jobs at once?
+
+## First results · 65.96 s → 37.59 s for two clips · 25 December 2026
 
 **Two RTX 4060 Ti 16 GB cards finished two independent clips in 37.59 seconds concurrently, versus 65.96 seconds sequentially.** This gives **1.75× throughput** or 43% less elapsed time for the pair. Each process used one GPU. We have yet to measure a single clip split across both cards.
 
@@ -41,4 +45,6 @@ Encoding took roughly twice as long per clip under concurrency. Sampling changed
 | DGX Spark GB10 | Planned | On the same GPU, can tela replace ComfyUI for a matched H3 task? |
 | AMD EVO-X2 | Feasibility only | Is a supported AMD execution path available? The [tested build](https://github.com/sfumato-ai/tela/blob/v0.5.26/native/CMakeLists.txt#L24) requires CUDA. |
 
-No cross-platform speedup is claimed. The repository contains benchmark code and numerical results only. Obtain tela and the model files separately under their respective licenses.
+The [upstream release](https://github.com/sfumato-ai/tela/tree/v0.5.26#getting-started) lists DGX Spark and provides ARM64 source build instructions. Our next comparison will run the same H3 workload through ComfyUI and tela on that machine. The 1.75× figure above compares two ways of running **tela alone**.
+
+Obtain the engine and weights separately. Review the [tela license](https://github.com/sfumato-ai/tela/blob/v0.5.26/LICENSE) and [H3 model terms](https://huggingface.co/MiniMaxAI/MiniMax-H3) before use.
