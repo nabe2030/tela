@@ -10,6 +10,8 @@
 
 [![Moon Fairy · Round 004](experiments/spark/v0.6.1/moon-004.jpg)](https://framevote.nabe2030.workers.dev/?round=004)
 
+[What changed in v0.6.1?](experiments/spark/v0.6.1/README.md#what-changed-from-v060) H3 image upscaling and audio trimming fixes, parallel tokenization and revised GPU memory accounting. All 12 landscape MP4s matched v0.6.0 byte for byte on DGX Spark. The dance is a separate test.
+
 Compare two AI-generated clips and switch the audio. Voting is optional. For this single first request per engine, ComfyUI took 113.767 s and tela took 48.239 s after startup.
 
 ## DGX Spark · One MiniMax H3 clip in 22.13 seconds · 25 December 2026
