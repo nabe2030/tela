@@ -1,3 +1,0 @@
-pipeline,seed,wall_seconds,sampled_device_vram_gib,peak_sensor_c,frames,fps,audio_hz,mp4_sha256
-ComfyUI 0.50.0 ROCm,42,215.510,41.23,85,56,24,32000,25f4b37a3e7165f9ef5ebd58207d600589165459fbf0d6ad802587418e538d4f
-ajwahab/tela 1557fc3 Vulkan locally patched,42,716.240,26.51,76,56,24,32000,cbd3ec55047509a6896b2e0681861373a4a21233e2efa507d2b60e58d7c08137

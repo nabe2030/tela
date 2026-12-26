@@ -4,12 +4,6 @@
 
 [English](README.md) · [DGX Sparkの詳細](experiments/spark/README.md) · [RTX 4060 Tiの再現手順](experiments/4060ti/README.md) · [測定データ](experiments/4060ti/results.jsonl) · [次の検証計画](PLAN.md)
 
-## AMD Ryzen AI Max+ 395 で MiniMax H3 を検証
-
-[Radeon 8060S の検証記事](experiments/ryzen-ai/README.ja.md) · [計測値](experiments/ryzen-ai/results.csv)
-
-ステレオ音声付きの 2.33 秒の動画を **ComfyUI ROCm は 215.51 秒、独自修正版の tela Vulkan は 716.24 秒**で生成しました。Vulkan 版はデバイス全体の VRAM 観測ピークが 14.72 GiB 低くなりました。未マージの実装を使い、起動時間を含めて各方式を 1 回ずつ測定しました。
-
 ## 白い月の妖精のダンス · DGX Sparkでtela v0.6.1を検証
 
 [**ブラインド比較を開く · Framevote 004 ↗**](https://framevote.nabe2030.workers.dev/?round=004) · [測定条件と結果（英語）](experiments/spark/v0.6.1/README.md)
