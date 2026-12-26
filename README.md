@@ -4,6 +4,12 @@
 
 [日本語](README.ja.md) · [DGX Spark results](experiments/spark/README.md) · [RTX 4060 Ti setup](experiments/4060ti/README.md) · [Measurements](experiments/4060ti/results.jsonl) · [Next experiments](PLAN.md)
 
+## MiniMax H3 on AMD Ryzen AI Max+ 395
+
+[Read the Radeon 8060S experiment](experiments/ryzen-ai/README.md) · [Measurements](experiments/ryzen-ai/results.csv)
+
+One 2.33 s clip with stereo audio took **215.51 s on ComfyUI ROCm** and **716.24 s on a locally patched tela Vulkan fork**. The Vulkan run used 14.72 GiB less at the sampled device peak. Each measurement includes startup. This independent experiment used an unmerged backend and one seed.
+
 ## Moon Fairy dance · tela v0.6.1 on DGX Spark
 
 [**Play the blind comparison · Framevote 004 ↗**](https://framevote.nabe2030.workers.dev/?round=004) · [Method and timings](experiments/spark/v0.6.1/README.md)

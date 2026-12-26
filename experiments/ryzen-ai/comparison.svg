@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+<title id="title">MiniMax H3 on Ryzen AI Max+ 395</title>
+<desc id="desc">ComfyUI took 215.51 seconds and peaked at 41.23 GiB. Locally patched tela Vulkan took 716.24 seconds and peaked at 26.51 GiB.</desc>
+<rect width="960" height="460" rx="16" fill="#101e30"/>
+<g fill="#f1f6fc" font-family="Arial,sans-serif" font-size="20">
+<text x="34" y="49" font-size="31" font-weight="bold">MiniMax H3   /   Ryzen AI Max+ 395</text>
+<text x="34" y="84" fill="#b8cadf">Radeon 8060S   ·   864 × 480   ·   56 frames + audio   ·   Turbo 8 steps   ·   seed 42</text>
+<g font-weight="bold">
+<text x="34" y="138">Process start to saved MP4</text><text x="34" y="283">Sampled peak device VRAM</text>
+</g>
+<path stroke="#425770" d="M34 104H926 M34 397H926"/>
+<path stroke="#5ddaca" stroke-width="25" d="M295 176h150.44 M295 321h500"/>
+<path stroke="#f2ab65" stroke-width="25" d="M295 222h500 M295 367h321.49"/>
+<text x="34" y="183">ComfyUI · ROCm</text><text x="34" y="229">tela fork · Vulkan*</text>
+<text x="34" y="328">ComfyUI · ROCm</text><text x="34" y="374">tela fork · Vulkan*</text>
+<text x="461" y="183">215.51 s</text><text x="811" y="229">716.24 s</text>
+<text x="811" y="328">41.23 GiB</text><text x="633" y="374">26.51 GiB</text>
+<text x="34" y="433" fill="#b8cadf" font-size="17">* Local patches on ajwahab/tela 1557fc3   ·   One completed run each   ·   Independent test by nabe2030</text>
+</g></svg>
