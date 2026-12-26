@@ -1,0 +1,5 @@
+*.patch -text whitespace=-blank-at-eol,-space-before-tab
+*.sh text eol=lf
+*.hip text eol=lf
+LICENSE -text
+*.py text eol=lf

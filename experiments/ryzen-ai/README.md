@@ -6,7 +6,7 @@
 
 ![Seconds per clip, with startup included](comparison.svg)
 
-We initially measured only a Vulkan fork and withdrew that preliminary comparison. Testing HIP changed the conclusion. These are independent experiments by nabe2030 with modified community forks. The [official tela release](https://github.com/sfumato-ai/tela/tree/v0.6.1) did not produce these AMD results. The local patches are not distributed here.
+We initially measured only a Vulkan fork and withdrew that preliminary comparison. Testing HIP changed the conclusion. These are independent experiments by nabe2030 with modified community forks. The [official tela release](https://github.com/sfumato-ai/tela/tree/v0.6.1) did not produce these AMD results. The [gfx1151 HIP patch and Linux replay guide](gfx1151/README.md) are available under BUSL-1.1. Vulkan changes are separate.
 
 ## Where the time went
 

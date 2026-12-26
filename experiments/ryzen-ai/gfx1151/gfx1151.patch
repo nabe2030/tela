@@ -1,0 +1,466 @@
+Linux gfx1151 research patch by nabe2030 for renatofrlopes/tela-rocm
+Base 98c0c6480c4ca6c460a7c36ad92d1b940fb9a2b6
+SPDX-License-Identifier: BUSL-1.1
+License for the modified work follows. Keep it with all copies.
+
+Sfumato AI — Tela (Business Source License 1.1)
+
+Licensor:             ScrapeGraphAI Inc. (d/b/a Sfumato AI)
+Licensed Work:        Tela, Copyright © 2026 ScrapeGraphAI Inc.
+Additional Use Grant:
+
+  You may make production use of the Licensed Work without a commercial
+  license, provided that all of the following conditions are met:
+
+  1. Eligibility: You are either:
+     (a) an individual using the Licensed Work for personal or non-commercial
+         purposes;
+     (b) an accredited academic or non-profit research institution using the
+         Licensed Work strictly for non-commercial research or education; or
+     (c) an individual (acting as a sole proprietor or commercial operator)
+         or a legal entity whose Total Finances are strictly less than
+         USD $1,000,000 (or equivalent in another currency).
+
+     "Total Finances" means the highest of: (i) trailing twelve-month (TTM)
+     or most recent fiscal year gross revenue; (ii) total cumulative external
+     funding raised (including equity, convertible instruments, debt, and
+     grants); or (iii) annual operating budget — calculated on a consolidated
+     basis across You and all Affiliates (any entity directly or indirectly
+     controlling, controlled by, or under common control with You, where
+     control means more than 50% ownership or voting power).
+
+  2. Exclusions from Production Grant: The production use grant in Section 1
+     does not include:
+     (a) using the Licensed Work in production on behalf of, or to provide
+         white-label or managed hosting for, any third-party entity whose
+         Total Finances equal or exceed USD $1,000,000 unless that entity
+         holds a valid Commercial License from Licensor; or
+     (b) offering the Licensed Work primarily as a standalone, general-purpose
+         hosted model inference API or managed compute service to third
+         parties in direct competition with Licensor's hosted services
+         (embedding the Licensed Work as an internal component of Your own
+         end-user application or product is permitted under Section 1(c)).
+
+  3. Growth Grace Period: If Your Total Finances reach or exceed
+     USD $1,000,000 during authorized production use under Section 1(c), You
+     have sixty (60) calendar days to either obtain a Commercial License from
+     Licensor (enterprise@scrapegraphai.com) or cease production use of the
+     Licensed Work.
+
+  4. No Liability: The foregoing grant is conditioned on Licensor having no
+     liability to You in any way, including for any direct, indirect,
+     general, special, incidental, or consequential damages arising out of
+     Your use of the Licensed Work.
+
+  Note on Third-Party Model Weights: This License applies solely to the
+  Licensed Work (software) and grants no rights to third-party pretrained
+  model weights, checkpoints, or datasets, which remain subject to their
+  respective licenses.
+
+Change Date:          Four (4) years from the date of first public
+                      distribution of this version (for this release:
+                      2030-12-07).
+Change License:       Apache License, Version 2.0 (Apache-2.0)
+
+
+Business Source License 1.1
+
+License text copyright © 2017 MariaDB Corporation Ab, All Rights Reserved.
+"Business Source License" is a trademark of MariaDB Corporation Ab.
+
+Terms
+
+The Licensor hereby grants you the right to copy, modify, create derivative
+works, redistribute, and make non-production use of the Licensed Work. The
+Licensor may make an Additional Use Grant, above, permitting limited
+production use.
+
+Effective on the Change Date, or the fourth anniversary of the first publicly
+available distribution of a specific version of the Licensed Work under this
+License, whichever comes first, the Licensor hereby grants you rights under
+the terms of the Change License, and the rights granted in the paragraph
+above terminate.
+
+If your use of the Licensed Work does not comply with the requirements
+currently in effect as described in this License, you must purchase a
+commercial license from the Licensor, its affiliated entities, or authorized
+resellers, or you must refrain from using the Licensed Work.
+
+All copies of the original and modified Licensed Work, and derivative works
+of the Licensed Work, are subject to this License. This License applies
+separately for each version of the Licensed Work and the Change Date may vary
+for each version of the Licensed Work released by Licensor.
+
+You must conspicuously display this License on each original or modified copy
+of the Licensed Work. If you receive the Licensed Work in original or
+modified form from a third party, the terms and conditions set forth in this
+License apply to your use of that work.
+
+Any use of the Licensed Work in violation of this License will automatically
+terminate your rights under this License for the current and all other
+versions of the Licensed Work.
+
+This License does not grant you any right in any trademark or logo of
+Licensor or its affiliates (provided that you may use a trademark or logo of
+Licensor as expressly required by this License).
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSED WORK IS PROVIDED ON
+AN “AS IS” BASIS. LICENSOR HEREBY DISCLAIMS ALL WARRANTIES AND CONDITIONS,
+EXPRESS OR IMPLIED, INCLUDING (WITHOUT LIMITATION) WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, AND
+TITLE.
+
+MariaDB hereby grants you permission to use this License’s text to license
+your works, and to refer to it using the trademark “Business Source License”,
+as long as you comply with the Covenants of Licensor below.
+
+Covenants of Licensor
+
+In consideration of the right to use this License’s text and the “Business
+Source License” name and trademark, Licensor covenants to MariaDB, and to all
+other recipients of the licensed work to be provided by Licensor:
+
+1. To specify as the Change License the GPL Version 2.0 or any later version,
+   or a license that is compatible with GPL Version 2.0 or a later version,
+   where “compatible” means that software provided under the Change License can
+   be included in a program with software provided under GPL Version 2.0 or a
+   later version. Licensor may specify additional Change Licenses without
+   limitation.
+
+2. To either: (a) specify an additional grant of rights to use that does not
+   impose any additional restriction on the right granted in this License, as
+   the Additional Use Grant; or (b) insert the text “None”.
+
+3. To specify a Change Date.
+
+4. Not to modify this License in any other way.
+
+
+diff --git a/native/hip/hip.cmake b/native/hip/hip.cmake
+index c6bb8d4786553c774be1e158a3652d9e224a937b..76cd6d7730cea43dd56c1c161c0be93966fa722c 100644
+--- a/native/hip/hip.cmake
++++ b/native/hip/hip.cmake
+@@ -365,7 +365,6 @@ add_executable(tela-cli
+   apps/tela/render.cpp
+   apps/tela/quantize.cpp
+   apps/tela/refmod.cpp
+-  hip/src/launch_profiler.cpp
+ )
+ set_target_properties(tela-cli PROPERTIES OUTPUT_NAME tela)
+ target_link_libraries(tela-cli PRIVATE tela_cli_support)
+diff --git a/native/hip/include/tela_hip/wmma.h b/native/hip/include/tela_hip/wmma.h
+index b345221d0bfa6ba61035858dc5aa901b8248eab9..c7f382b89cda6ab3aa4788876f4c789f98cc01bd 100644
+--- a/native/hip/include/tela_hip/wmma.h
++++ b/native/hip/include/tela_hip/wmma.h
+@@ -13,6 +13,31 @@ namespace tela_hip::wmma {
+ typedef int v2i __attribute__((ext_vector_type(2)));
+ typedef int v8i __attribute__((ext_vector_type(8)));
+ 
++
++#if defined(__gfx1151__)
++using v4i_1151 = int __attribute__((ext_vector_type(4)));
++__device__ __forceinline__ v4i_1151 expand1151(v2i x, bool high) {
++  const int x0=__shfl_xor(x[0],16), x1=__shfl_xor(x[1],16);
++  return high ? v4i_1151{x0,x1,x[0],x[1]} : v4i_1151{x[0],x[1],x0,x1};
++}
++template<bool SA, bool SB>
++__device__ __forceinline__ v8i dot1151(v2i a,v2i b,v8i c) {
++  const bool high=(__builtin_amdgcn_mbcnt_lo(~0u,0u) & 16u)!=0;
++  const v4i_1151 ra=expand1151(a,high), rb=expand1151(b,high);
++  const v8i d=__builtin_amdgcn_wmma_i32_16x16x16_iu8_w32(SA,ra,SB,rb,v8i{},false);
++  #pragma unroll
++  for(int j=0;j<4;j++){
++    const int lo=d[j], hi=d[j+4];
++    const int remote=__shfl_xor(high?lo:hi,16);
++    c[2*j]=int(unsigned(c[2*j])+unsigned(high?remote:lo));
++    c[2*j+1]=int(unsigned(c[2*j+1])+unsigned(high?hi:remote));
++  }
++  return c;
++}
++__device__ __forceinline__ v8i mma_s8(v2i a,v2i b,v8i c){return dot1151<true,true>(a,b,c);}
++__device__ __forceinline__ v8i mma_s8u8(v2i a,v2i b,v8i c){return dot1151<true,false>(a,b,c);}
++__device__ __forceinline__ v8i mma_u8s8(v2i a,v2i b,v8i c){return dot1151<false,true>(a,b,c);}
++#else
+ // D += A (signed int8) x B (signed int8); the int32 accumulator wraps like mma.sync without .satfinite.
+ __device__ __forceinline__ v8i mma_s8(v2i a, v2i b, v8i c) {
+   return __builtin_amdgcn_wmma_i32_16x16x16_iu8_w32_gfx12(true, a, true, b, c, false);
+@@ -28,8 +53,44 @@ __device__ __forceinline__ v8i mma_u8s8(v2i a, v2i b, v8i c) {
+   return __builtin_amdgcn_wmma_i32_16x16x16_iu8_w32_gfx12(false, a, true, b, c, false);
+ }
+ 
++#endif
+ __device__ __forceinline__ v2i lds_v2i(const void* p) { return *static_cast<const v2i*>(p); }
+ // 8-byte LDS read at a 32-bit shared-window offset (the value __cvta_generic_to_shared returns).
+ __device__ __forceinline__ v2i lds_v2i(std::uint32_t addr) { return *static_cast<const v2i*>(tela_hip_shared_ptr(addr)); }
+ 
+ }  // namespace tela_hip::wmma
++namespace tela_hip::wmma {
++
++#if defined(__gfx1151__)
++using f8_1151 = float __attribute__((ext_vector_type(8)));
++using h16_1151 = _Float16 __attribute__((ext_vector_type(16)));
++using b16_1151 = short __attribute__((ext_vector_type(16)));
++using i8_1151 = int __attribute__((ext_vector_type(8)));
++template<bool BF,class Input>
++__device__ __forceinline__ f8_1151 float1151(Input a, Input b, f8_1151 c) {
++  bool high=(__builtin_amdgcn_mbcnt_lo(~0u,0u)&16u)!=0;
++  const v4i_1151 x=__builtin_bit_cast(v4i_1151,a), y=__builtin_bit_cast(v4i_1151,b);
++  i8_1151 ax,by;
++  f8_1151 tmp;
++  #pragma unroll
++  for(int k=0;k<4;k++){
++    const int u=__shfl_xor(x[k],16),v=__shfl_xor(y[k],16);
++    ax[k]=high?u:x[k]; ax[k+4]=high?x[k]:u;
++    by[k]=high?v:y[k]; by[k+4]=high?y[k]:v;
++    float peer=__shfl_xor(high?c[2*k]:c[2*k+1],16);
++    tmp[k]=high?peer:c[2*k];
++    tmp[k+4]=high?c[2*k+1]:peer;
++  }
++  f8_1151 d;
++  if constexpr(BF) d=__builtin_amdgcn_wmma_f32_16x16x16_bf16_w32(__builtin_bit_cast(b16_1151,ax),__builtin_bit_cast(b16_1151,by),tmp);
++  else d=__builtin_amdgcn_wmma_f32_16x16x16_f16_w32(__builtin_bit_cast(h16_1151,ax),__builtin_bit_cast(h16_1151,by),tmp);
++  #pragma unroll
++  for(int j=0;j<4;j++){
++    float remote=__shfl_xor(high?d[j]:d[j+4],16);
++    c[2*j]=high?remote:d[j]; c[2*j+1]=high?d[j+4]:remote;
++  }
++  return c;
++}
++#endif
++
++}
+diff --git a/native/src/kernels/attn/dense.cu b/native/src/kernels/attn/dense.cu
+index 84321d66391368896ffbdc672a62c3cc002deebd..56e83a0988013fd0388278da6ab7a5fd6a28a013 100644
+--- a/native/src/kernels/attn/dense.cu
++++ b/native/src/kernels/attn/dense.cu
+@@ -523,12 +523,28 @@ __global__ void __launch_bounds__(warps * 32, (min_ctas<Pv, warps, stages>)) att
+ // exponentials flush denormal results. PvInt8's P fragment puts byte 4 t4 + j of each 16-key V chunk at
+ // key 8 (j / 2) + 2 t4 + j % 2, and V is stored in that order, so wave row r of the score tile is key chunk_key(r).
+ namespace wm = tela_hip::wmma;
++using quad1151 = int __attribute__((ext_vector_type(4)));
++__device__ __forceinline__ quad1151 full1151(uint32_t addr) {
++  return *static_cast<const quad1151*>(tela_hip_shared_ptr(addr & ~15u));
++}
++__device__ __forceinline__ wm::v8i rows1151(wm::v8i d) {
++  const bool high=(threadIdx.x & 16)!=0;
++  wm::v8i r;
++#pragma unroll
++  for(int j=0;j<4;j++){
++    const int lo=d[j],hi=d[j+4],other=__shfl_xor(high?lo:hi,16);
++    r[2*j]=high?other:lo;
++    r[2*j+1]=high?hi:other;
++  }
++  return r;
++}
++
+ 
+ __device__ __forceinline__ float biased(int s) { return __int_as_float(int(unsigned(s) + 0x4B400000u)); }
+ __device__ __forceinline__ int chunk_key(int r) { return 8 * ((r >> 1) & 1) + 2 * (r >> 2) + (r & 1); }
+ 
+ struct WaveInt8 {
+-  wm::v2i q[head_dim / 16];  // B fragments of this wave's queries, one per 16-byte d step
++  quad1151 q[head_dim / 16];  // B fragments of this wave's queries, one per 16-byte d step
+   float qs, m = -INFINITY, c = -INFINITY;
+   float l[4] = {0.f, 0.f, 0.f, 0.f};  // per (key % 8) / 2 class, as the mma.sync quad lanes hold it
+   float o[head_dim / 16][8] = {};     // O: query 8 (lane / 16) + v, d = 16 dt + lane % 16
+@@ -562,10 +578,11 @@ __device__ __forceinline__ float row_lane(float x) {
+ 
+ // Scores of key block Kb: S^T rows 16 Kb + chunk_key(r), scaled by the pairs of row lane 4 Kb + v / 2.
+ template <int Kb>
+-__device__ __forceinline__ void score_block(uint32_t k_lane, const wm::v2i (&q)[head_dim / 16], float4 kp, float (&t)[8]) {
++__device__ __forceinline__ void score_block(uint32_t k_lane, const quad1151 (&q)[head_dim / 16], float4 kp, float (&t)[8]) {
+   wm::v8i s = {};
+ #pragma unroll
+-  for (int ds = 0; ds < head_dim / 16; ++ds) s = wm::mma_s8(wm::lds_v2i((k_lane ^ uint32_t(ds << 4)) + Kb * 16 * head_dim), q[ds], s);
++  for (int ds = 0; ds < head_dim / 16; ++ds) s = __builtin_amdgcn_wmma_i32_16x16x16_iu8_w32(true,full1151((k_lane ^ uint32_t(ds << 4)) + Kb * 16 * head_dim),true,q[ds],s,false);
++  s=rows1151(s);
+   t[0] = fmaf(biased(s[0]), row_lane<4 * Kb>(kp.x), row_lane<4 * Kb>(kp.y));
+   t[1] = fmaf(biased(s[1]), row_lane<4 * Kb>(kp.z), row_lane<4 * Kb>(kp.w));
+   t[2] = fmaf(biased(s[2]), row_lane<4 * Kb + 1>(kp.x), row_lane<4 * Kb + 1>(kp.y));
+@@ -629,13 +646,20 @@ __device__ __forceinline__ void softmax_pv_wmma(uint32_t kt, const float2* ks, c
+ #pragma unroll
+   for (int j = 0; j < 4; ++j) w.l[j] = fmaf(w.l[j], alpha, float(sum[j]));
+ 
++  quad1151 pp[tile / 16];
++#pragma unroll
++  for(int kb=0;kb<tile/16;kb++){
++    int x=p[kb][0], y=p[kb][1], u=__shfl_xor(x,16), v=__shfl_xor(y,16);
++    pp[kb]=half?quad1151{u,v,x,y}:quad1151{x,y,u,v};
++  }
+   float alpha_e[8];
+   per_element(alpha, alpha_e);
+ #pragma unroll
+   for (int dt = 0; dt < head_dim / 16; ++dt) {
+     wm::v8i acc = {};
+ #pragma unroll
+-    for (int kb = 0; kb < tile / 16; ++kb) acc = wm::mma_u8s8(p[kb], wm::lds_v2i((v_lane ^ uint32_t(kb << 4)) + dt * 16 * 64), acc);
++    for (int kb = 0; kb < tile / 16; ++kb) acc = __builtin_amdgcn_wmma_i32_16x16x16_iu8_w32(false,pp[kb],true,full1151((v_lane ^ uint32_t(kb << 4)) + dt * 16 * 64),acc,false);
++    acc=rows1151(acc);
+     const float u = vpeak[16 * dt + row];
+ #pragma unroll
+     for (int v = 0; v < 8; ++v) rescale_add(w.o[dt][v], alpha_e[v], float(acc[v]) * u);  // |acc| < 2^22: exact
+@@ -704,7 +728,7 @@ __global__ void __launch_bounds__(warps * 32) attend_dense_wmma(const Params p)
+     float* qscale = reinterpret_cast<float*>(smem + block_rows * head_dim) + warp * 16;
+     any_query = stage_queries(p, h, row0, lane, q8, qscale);
+ #pragma unroll
+-    for (int ds = 0; ds < head_dim / 16; ++ds) w.q[ds] = wm::lds_v2i(to_smem(q8) + swizzle_xor8(row, ds, head_dim) + half);
++    for (int ds = 0; ds < head_dim / 16; ++ds) w.q[ds] = full1151(to_smem(q8) + swizzle_xor8(row, ds, head_dim) + half);
+     w.live = qscale[row] >= 0.f;
+     w.qs = fmaxf(qscale[row], 0.f);
+   }
+diff --git a/native/src/kernels/conv/conv3d_bf16.cu b/native/src/kernels/conv/conv3d_bf16.cu
+index dd7388c3a150413ef461990a7a6e42241528e3a6..0a707721ea21d1f61ca562fa75f97ae9417260c9 100644
+--- a/native/src/kernels/conv/conv3d_bf16.cu
++++ b/native/src/kernels/conv/conv3d_bf16.cu
+@@ -1,3 +1,6 @@
++#if defined(TELA_HIP)
++#include "tela_hip/wmma.h"
++#endif
+ #include "kernels/conv/conv3d_bf16.h"
+ 
+ #include "core/cast.cuh"
+@@ -570,7 +573,11 @@ __global__ void __launch_bounds__(k_threads) kernel(Conv3dParams p, Geo g) {
+       for (int mi = 0; mi < 2; ++mi)
+ #pragma unroll
+         for (int ni = 0; ni < 2; ++ni)
++#if defined(__gfx1151__)
++          acc[mi][ni] = ::tela_hip::wmma::float1151<true>(fa[mi], fb[ni], acc[mi][ni]);
++#else
+           acc[mi][ni] = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(fa[mi], fb[ni], acc[mi][ni]);
++#endif
+     }
+     if (more) store((k + 1) & 1);
+     __syncthreads();
+diff --git a/native/src/kernels/conv/convolve.cu b/native/src/kernels/conv/convolve.cu
+index 359afaf778a9b6ab1cd6799de7b6efaf31993760..7c21112c071df2aecc97d5fb98e1ca6f98e921b1 100644
+--- a/native/src/kernels/conv/convolve.cu
++++ b/native/src/kernels/conv/convolve.cu
+@@ -1,3 +1,6 @@
++#if defined(TELA_HIP)
++#include "tela_hip/wmma.h"
++#endif
+ #include "core/check.h"
+ #include "core/math.h"
+ #include "kernels/common/launch.cuh"
+@@ -138,7 +141,11 @@ __global__ void __launch_bounds__(igemm::threads) implicit_gemm_kernel(const voi
+         for (int mi = 0; mi < 4; ++mi)
+ #pragma unroll
+           for (int ni = 0; ni < 2; ++ni)
++#if defined(__gfx1151__)
++            acc[mi][ni] = ::tela_hip::wmma::float1151<false>(fa[mi], fb[ni], acc[mi][ni]);
++#else
+             acc[mi][ni] = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(fa[mi], fb[ni], acc[mi][ni]);
++#endif
+       }
+     }
+     if (st + 1 < steps) store(cur ^ 1);
+diff --git a/native/src/kernels/linear/int8.cu b/native/src/kernels/linear/int8.cu
+index eb20381000b5115d7ab1b6b8a8e61370d226d2a4..2cb026828a880c416a419f63621fd94536c2888b 100644
+--- a/native/src/kernels/linear/int8.cu
++++ b/native/src/kernels/linear/int8.cu
+@@ -1230,23 +1230,25 @@ __global__ void __launch_bounds__(i8_threads) int8_gemm_kernel(Int8GemmArgs p) {
+   for (int k0 = 0, buf = 0; k0 < p.k; k0 += i8_bk, buf ^= 1) {
+     const bool more = k0 + i8_bk < p.k;
+     if (more) load_tile(k0 + i8_bk);
+-    const std::int8_t* at = as(buf) + (wm * i8_wrows + lrow) * i8_ld + lk;
+-    const std::int8_t* bt = bs(buf) + (wn * wcols + lrow) * i8_ld + lk;
++    const std::int8_t* at = as(buf) + (wm * i8_wrows + lrow) * i8_ld;
++    const std::int8_t* bt = bs(buf) + (wn * wcols + lrow) * i8_ld;
+ #pragma unroll
+     for (int s = 0; s < i8_bk / 16; ++s) {
+-      v2i fa[mi_n], fb[nb][ns];
++      using quad=int __attribute__((ext_vector_type(4)));
++      auto read16=[](const std::int8_t* p){ quad a; __builtin_memcpy(&a,p,16);return a; };
++      quad fa[mi_n], fb[nb][ns];
+ #pragma unroll
+-      for (int mi = 0; mi < mi_n; ++mi) fa[mi] = tela_hip::wmma::lds_v2i(at + mi * 16 * i8_ld + s * 16);
++      for (int mi = 0; mi < mi_n; ++mi) fa[mi] = read16(at + mi * 16 * i8_ld + s * 16);
+ #pragma unroll
+       for (int b = 0; b < nb; ++b)
+ #pragma unroll
+-        for (int ni = 0; ni < ns; ++ni) fb[b][ni] = tela_hip::wmma::lds_v2i(bt + (b * bn + ni * 16) * i8_ld + s * 16);
++        for (int ni = 0; ni < ns; ++ni) fb[b][ni] = read16(bt + (b * bn + ni * 16) * i8_ld + s * 16);
+ #pragma unroll
+       for (int b = 0; b < nb; ++b)
+ #pragma unroll
+         for (int ni = 0; ni < ns; ++ni)
+ #pragma unroll
+-          for (int mi = 0; mi < mi_n; ++mi) acc[b][mi][ni] = tela_hip::wmma::mma_s8(fa[mi], fb[b][ni], acc[b][mi][ni]);
++          for (int mi = 0; mi < mi_n; ++mi) acc[b][mi][ni] = __builtin_amdgcn_wmma_i32_16x16x16_iu8_w32(true,fa[mi],true,fb[b][ni],acc[b][mi][ni],false);
+     }
+     // Keeps the smem stores after the WMMAs: hoisted above them, their wait on the loads stalls the K step.
+     __builtin_amdgcn_sched_barrier(0);
+@@ -1254,6 +1256,23 @@ __global__ void __launch_bounds__(i8_threads) int8_gemm_kernel(Int8GemmArgs p) {
+     lds_barrier();
+   }
+ 
++
++  // gfx1151 accumulates alternating rows. Convert once per tile after K.
++#pragma unroll
++  for(int b=0;b<nb;b++)
++#pragma unroll
++    for(int mi=0;mi<mi_n;mi++)
++#pragma unroll
++      for(int ni=0;ni<ns;ni++){
++        const v8i d=acc[b][mi][ni];
++        const bool high=lk!=0;
++#pragma unroll
++        for(int j=0;j<4;j++){
++          const int lo=d[j],hi=d[j+4],other=__shfl_xor(high?lo:hi,16);
++          acc[b][mi][ni][2*j]=high?other:lo;
++          acc[b][mi][ni][2*j+1]=high?hi:other;
++        }
++      }
+   // Epilogue, per wave in passes of 32 columns: the lane's values (column lane%16, rows 8*(lane/16) + v of each
+   // 16 x 16 tile) are rounded to bf16 into the wave's 64 x 32 smem tile, which is then written out as 16-byte row
+   // chunks; the gate reads h and its table row in the same chunks. The last K step ended with a barrier, so the
+diff --git a/native/src/kernels/linear/w4a8_wmma.cuh b/native/src/kernels/linear/w4a8_wmma.cuh
+index 503eff319754bca31463e36bb9a239a2283368f8..d6addbc782f74907fb0d3b6d891bdcaafd3868ff 100644
+--- a/native/src/kernels/linear/w4a8_wmma.cuh
++++ b/native/src/kernels/linear/w4a8_wmma.cuh
+@@ -1,3 +1,6 @@
++#if defined(TELA_HIP)
++#include "tela_hip/wmma.h"
++#endif
+ // tela-rocm (new file): RDNA4 W4A8 GEMMs, replacing the mma.sync-shaped kernels of w4a8_gemm.cu and w4a8_swiglu.cu
+ // on HIP.
+ //
+@@ -261,7 +264,11 @@ __device__ __forceinline__ void add_low_rank(const Args& a, int bm, int bn, v8f
+       for (int mi = 0; mi < 2; ++mi)
+ #pragma unroll
+         for (int ni = 0; ni < 4; ++ni)
++#if defined(__gfx1151__)
++          acc[mi][ni] = ::tela_hip::wmma::float1151<true>(fa[mi], fb[ni], acc[mi][ni]);
++#else
+           acc[mi][ni] = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(fa[mi], fb[ni], acc[mi][ni]);
++#endif
+     }
+   }
+ }
+@@ -328,7 +335,11 @@ __device__ __forceinline__ void quantize_epilogue(std::uint8_t* smem, const Args
+     const uint4 lv = __ldg(reinterpret_cast<const uint4*>(l_row + k0));
+     __builtin_memcpy(&fx, &xv, sizeof xv);
+     __builtin_memcpy(&fl, &lv, sizeof lv);
++#if defined(__gfx1151__)
++    t = ::tela_hip::wmma::float1151<true>(fx, fl, t);
++#else
+     t = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(fx, fl, t);
++#endif
+   }
+   // One rows x 32 slice per column group, in the layout of epilogue_lora_down_r32: each element is written once
+   // and reduce_lora_t_r32 sums the slices in a fixed order.
+diff --git a/native/src/models/seedvr2/kernels/color_fix.cu b/native/src/models/seedvr2/kernels/color_fix.cu
+index 2859ea88668ddc67dc5f8a9d3a659e972bfbd3ca..dd7ebf928a1384807cdafecf4410ed792b4c48b3 100644
+--- a/native/src/models/seedvr2/kernels/color_fix.cu
++++ b/native/src/models/seedvr2/kernels/color_fix.cu
+@@ -6,6 +6,10 @@
+ #include "kernels/common/launch.cuh"
+ #include "kernels/common/reduce.cuh"
+ 
++#if defined(__HIP__) && defined(__linux__)
++__device__ inline void* operator new(__SIZE_TYPE__,void* p) noexcept { return p; }
++__device__ inline void operator delete(void*,void*) noexcept {}
++#endif
+ #include <cub/device/device_radix_sort.cuh>
+ 
+ #include <algorithm>
