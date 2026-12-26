@@ -1,8 +1,14 @@
-# MiniMax H3の生成速度を検証　AMD Ryzen AI・DGX Spark・RTX 4060 Ti
+# MiniMax H3の生成速度を検証　AMD Ryzen AI・DGX Spark・RTX 4060 Ti・RTX 3060
 
 > **nabe2030による独立した検証です。** Sfumato AIとの提携・公認関係はありません。エンジン本体と公式リリースは [sfumato-ai/tela](https://github.com/sfumato-ai/tela) をご覧ください。
 
 [English](README.md) · [DGX Sparkの詳細](experiments/spark/README.md) · [RTX 4060 Tiの再現手順](experiments/4060ti/README.md) · [測定データ](experiments/4060ti/results.jsonl) · [次の検証計画](PLAN.md)
+
+## RTX 3060 12 GBを2枚使い、動画2本を64.77秒で生成
+
+[各GPUで別の動画を作る試験](experiments/3060/README.ja.md)では、逐次119.636秒、同時64.772秒で、処理量は1.85倍でした。再測定では逐次134.784秒、同時76.760秒でした。[1枚でのサーバー試験](experiments/3060/vram/README.ja.md)ではVRAM予算を10 GiBにすると2回目以降の中央値が59.682秒から45.175秒になり、同じプロンプトのキャッシュも使うと42.572秒になりました。
+
+[Framevote 006でRTX 3060とDGX Sparkの13組を見比べる](https://framevote.nabe2030.workers.dev/?round=006&lang=ja)。別途生成した標準設定の動画で、テキストエンコーダーの精度も異なります。
 
 ## AMD Ryzen AI Max+ 395 · 音声付き動画を108.12秒で生成
 

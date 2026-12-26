@@ -1,8 +1,14 @@
-# MiniMax H3 benchmarks on AMD Ryzen AI, DGX Spark and dual RTX 4060 Ti GPUs
+# MiniMax H3 benchmarks on AMD Ryzen AI, DGX Spark and dual RTX 4060 Ti and 3060 systems
 
 > **Unofficial project by nabe2030.** This repository is independent of Sfumato AI and has no official endorsement. [Official tela source and releases → sfumato-ai/tela](https://github.com/sfumato-ai/tela)
 
 [日本語](README.ja.md) · [DGX Spark results](experiments/spark/README.md) · [RTX 4060 Ti setup](experiments/4060ti/README.md) · [Measurements](experiments/4060ti/results.jsonl) · [Next experiments](PLAN.md)
+
+## RTX 3060 12 GB · Two independent clips in 64.77 seconds
+
+[Two cards running separate CLI processes](experiments/3060/README.md) finished the pair in 64.772 s versus 119.636 s sequentially (1.85× throughput). A later rerun took 76.760 s versus 134.784 s. On [one card running a server](experiments/3060/vram/README.md), a 10 GiB budget cut warm latency from 59.682 to 45.175 s. Caching the repeated prompt brought it to 42.572 s.
+
+[Compare 13 RTX 3060 and DGX Spark pairs in Framevote 006](https://framevote.nabe2030.workers.dev/?round=006&lang=en). These separate standard renders also differ in text encoder precision.
 
 ## AMD Ryzen AI Max+ 395 · 108.12 seconds for a clip with sound
 
@@ -70,6 +76,7 @@ Encoding took roughly twice as long per clip under concurrency. Sampling changed
 
 | Platform | Evidence | Next question |
 |---|---|---|
+| RTX 3060 12 GB ×2 | [Measured](experiments/3060/README.md) | Does the 10 GiB gain hold for longer clips? |
 | RTX 4060 Ti 16 GB ×2 | Measured | How does native multi-GPU scheduling compare when available? |
 | DGX Spark GB10 | [Measured](experiments/spark/README.md) | How do quality and latency compare on longer clips and reference inputs? |
 | AMD EVO-X2 | [Local HIP and Vulkan builds measured](experiments/ryzen-ai/README.md) | Does the gain persist across seeds and longer clips? |
