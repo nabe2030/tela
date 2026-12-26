@@ -4,6 +4,14 @@
 
 [English](README.md) · [DGX Sparkの詳細](experiments/spark/README.md) · [RTX 4060 Tiの再現手順](experiments/4060ti/README.md) · [測定データ](experiments/4060ti/results.jsonl) · [次の検証計画](PLAN.md)
 
+## 白い月の妖精のダンス · DGX Sparkでtela v0.6.1を検証
+
+[**ブラインド比較を開く · Framevote 004 ↗**](https://framevote.nabe2030.workers.dev/?round=004) · [測定条件と結果（英語）](experiments/spark/v0.6.1/README.md)
+
+[![Moon Fairy · Round 004](experiments/spark/v0.6.1/moon-004.jpg)](https://framevote.nabe2030.workers.dev/?round=004)
+
+2本を同時に再生し、音声を切り替えて比較できます。投票せずにエンジン名を見ることもできます。起動完了後の初回生成はComfyUIが113.767秒、telaが48.239秒でした。各1本の実測です。
+
 ## DGX Sparkでの動画1本の生成時間　2026年12月25日
 
 同じGB10でMiniMax H3のモデルとプロンプトをそろえ、5つのシードで比較しました。起動後の初回を除くと、**生成時間の中央値はComfyUIの47.895秒に対してtelaは22.133秒。53.8%短縮**しました。5組すべてでtelaが先に処理を終えました。

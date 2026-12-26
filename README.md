@@ -4,6 +4,14 @@
 
 [日本語](README.ja.md) · [DGX Spark results](experiments/spark/README.md) · [RTX 4060 Ti setup](experiments/4060ti/README.md) · [Measurements](experiments/4060ti/results.jsonl) · [Next experiments](PLAN.md)
 
+## Moon Fairy dance · tela v0.6.1 on DGX Spark
+
+[**Play the blind comparison · Framevote 004 ↗**](https://framevote.nabe2030.workers.dev/?round=004) · [Method and timings](experiments/spark/v0.6.1/README.md)
+
+[![Moon Fairy · Round 004](experiments/spark/v0.6.1/moon-004.jpg)](https://framevote.nabe2030.workers.dev/?round=004)
+
+Compare two AI-generated clips and switch the audio. Voting is optional. For this single first request per engine, ComfyUI took 113.767 s and tela took 48.239 s after startup.
+
 ## DGX Spark · One MiniMax H3 clip in 22.13 seconds · 25 December 2026
 
 On one GB10, **tela cut median generation time by 53.8%**, from 47.895 s to 22.133 s. It finished sooner on all five warm seeds. We used the same weights and text prompt for both engines.
