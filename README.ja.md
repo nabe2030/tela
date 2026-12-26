@@ -1,8 +1,14 @@
-# MiniMax H3の生成速度を検証　DGX SparkとRTX 4060 Ti 2枚構成
+# MiniMax H3の生成速度を検証　AMD Ryzen AI・DGX Spark・RTX 4060 Ti
 
 > **nabe2030による独立した検証です。** Sfumato AIとの提携・公認関係はありません。エンジン本体と公式リリースは [sfumato-ai/tela](https://github.com/sfumato-ai/tela) をご覧ください。
 
 [English](README.md) · [DGX Sparkの詳細](experiments/spark/README.md) · [RTX 4060 Tiの再現手順](experiments/4060ti/README.md) · [測定データ](experiments/4060ti/results.jsonl) · [次の検証計画](PLAN.md)
+
+## AMD Ryzen AI Max+ 395 · 音声付き動画を108.12秒で生成
+
+Radeon 8060S 向けに独自移植した **tela-rocm は108.12秒、ComfyUI ROCm は215.51秒**。同じマシンで起動から保存までを測定しました。シードは1種類です。どちらも56フレームで、HIP 版では重みの変換時間も含みます。
+
+[高速化の仕組みと検証結果](experiments/ryzen-ai/README.ja.md) · [測定値](experiments/ryzen-ai/results.csv)
 
 ## 白い月の妖精のダンス · DGX Sparkでtela v0.6.1を検証
 
@@ -64,6 +70,6 @@ LinuxのKubernetes GPU Pod内でtela v0.5.26 cu128を使用しました。FL2VA 
 
 1.75倍はRTX 4060 Ti 2枚でtelaの処理量を比べた値です。DGX SparkではGPU 1基で動画1本の生成時間を比べました。次は長尺や参照入力で品質と機能を検証します。
 
-AMD EVO-X2は対応可否から調べます。検証した版の[ビルド設定](https://github.com/sfumato-ai/tela/blob/v0.5.26/native/CMakeLists.txt#L24)はCUDAを要求しており、AMDでの動作は確認していません。
+AMD EVO-X2 では[独自移植した HIP 版と Vulkan 版](experiments/ryzen-ai/README.ja.md)を検証しました。公式 CUDA 版とは別の実装です。
 
 エンジンとモデルの重みは別途入手してください。利用条件は [telaのライセンス](https://github.com/sfumato-ai/tela/blob/v0.5.26/LICENSE) と [MiniMax H3のモデルカード](https://huggingface.co/MiniMaxAI/MiniMax-H3) で確認できます。

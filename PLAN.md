@@ -10,11 +10,9 @@
 2. Measure first-frame guidance, first/last frames and Ref2VA with image, video and audio references. Track unsupported cases and repeated-request stability.
 3. Randomize engine order across more runs and collect comparable stage timings and unified memory measurements. Avoid counting shared allocations twice.
 
-## AMD EVO-X2 · feasibility only
+## AMD EVO-X2 · repeat the comparison across workloads
 
-Check for an upstream-supported backend and compatible kernels before any performance test. The measured tela release targets NVIDIA CUDA. If an alternative H3 runtime is tested, report it under its own name and record differences in precision and features.
-
-One candidate for review is [jaseyou/tela-rocm](https://github.com/jaseyou/tela-rocm), a community HIP port. We have not established EVO-X2 compatibility. Any results for that port will be labeled separately.
+[Local HIP and Vulkan builds](experiments/ryzen-ai/README.md) completed H3 on the Radeon 8060S. Next, randomize run order across seeds, compare longer clips and collect matched stage timings. Keep the community forks separate from official CUDA releases.
 
 ## Multiple NVIDIA GPUs · future work
 

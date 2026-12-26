@@ -1,0 +1,9 @@
+pipeline,packed_text_cache,graph,seed,wall_s,sampled_device_gib,peak_sensor_c,frames,fps,audio_hz,mp4_sha256
+ComfyUI ROCm,uncontrolled,n/a,42,215.510,41.23,85,56,24,32000,25f4b37a3e7165f9ef5ebd58207d600589165459fbf0d6ad802587418e538d4f
+Vulkan patched,uncontrolled,n/a,42,716.240,26.51,76,56,24,32000,cbd3ec55047509a6896b2e0681861373a4a21233e2efa507d2b60e58d7c08137
+Vulkan register optimization,uncontrolled,n/a,42,547.902,26.51,77,56,24,32000,cbd3ec55047509a6896b2e0681861373a4a21233e2efa507d2b60e58d7c08137
+HIP linear + attention,created,off,42,108.124,22.86,83,56,24,32000,f453a59513edc02b9bdb6724c61e4c1578fd64dfca5dd1a5fe7bdc7fa3e24e76
+HIP linear + attention,hit,off,42,103.123,22.86,85,56,24,32000,f453a59513edc02b9bdb6724c61e4c1578fd64dfca5dd1a5fe7bdc7fa3e24e76
+HIP linear only,hit,off,42,168.565,22.87,84,56,24,32000,f453a59513edc02b9bdb6724c61e4c1578fd64dfca5dd1a5fe7bdc7fa3e24e76
+HIP linear + attention,hit,off,42,103.361,22.86,88,56,24,32000,f453a59513edc02b9bdb6724c61e4c1578fd64dfca5dd1a5fe7bdc7fa3e24e76
+HIP linear + attention,hit,on,42,102.868,22.86,87,56,24,32000,bdf0ff8d3119815972be0cb7751713355f879192068d2ddcebfe590c5846d1c0
