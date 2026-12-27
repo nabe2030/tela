@@ -1,0 +1,613 @@
+Experimental gfx1151 patch by nabe2030 for 58cc9c1ddd4f2129b94b3b0ada87240d0c8533a7 
+SPDX-License-Identifier: BUSL-1.1
+Keep this license with all copies.
+
+Sfumato AI — Tela (Business Source License 1.1)
+
+Licensor:             ScrapeGraphAI Inc. (d/b/a Sfumato AI)
+Licensed Work:        Tela, Copyright © 2026 ScrapeGraphAI Inc.
+Additional Use Grant:
+
+  You may make production use of the Licensed Work without a commercial
+  license, provided that all of the following conditions are met:
+
+  1. Eligibility: You are either:
+     (a) an individual using the Licensed Work for personal or non-commercial
+         purposes;
+     (b) an accredited academic or non-profit research institution using the
+         Licensed Work strictly for non-commercial research or education; or
+     (c) an individual (acting as a sole proprietor or commercial operator)
+         or a legal entity whose Total Finances are strictly less than
+         USD $1,000,000 (or equivalent in another currency).
+
+     "Total Finances" means the highest of: (i) trailing twelve-month (TTM)
+     or most recent fiscal year gross revenue; (ii) total cumulative external
+     funding raised (including equity, convertible instruments, debt, and
+     grants); or (iii) annual operating budget — calculated on a consolidated
+     basis across You and all Affiliates (any entity directly or indirectly
+     controlling, controlled by, or under common control with You, where
+     control means more than 50% ownership or voting power).
+
+  2. Exclusions from Production Grant: The production use grant in Section 1
+     does not include:
+     (a) using the Licensed Work in production on behalf of, or to provide
+         white-label or managed hosting for, any third-party entity whose
+         Total Finances equal or exceed USD $1,000,000 unless that entity
+         holds a valid Commercial License from Licensor; or
+     (b) offering the Licensed Work primarily as a standalone, general-purpose
+         hosted model inference API or managed compute service to third
+         parties in direct competition with Licensor's hosted services
+         (embedding the Licensed Work as an internal component of Your own
+         end-user application or product is permitted under Section 1(c)).
+
+  3. Growth Grace Period: If Your Total Finances reach or exceed
+     USD $1,000,000 during authorized production use under Section 1(c), You
+     have sixty (60) calendar days to either obtain a Commercial License from
+     Licensor (enterprise@scrapegraphai.com) or cease production use of the
+     Licensed Work.
+
+  4. No Liability: The foregoing grant is conditioned on Licensor having no
+     liability to You in any way, including for any direct, indirect,
+     general, special, incidental, or consequential damages arising out of
+     Your use of the Licensed Work.
+
+  Note on Third-Party Model Weights: This License applies solely to the
+  Licensed Work (software) and grants no rights to third-party pretrained
+  model weights, checkpoints, or datasets, which remain subject to their
+  respective licenses.
+
+Change Date:          Four (4) years from the date of first public
+                      distribution of this version (for this release:
+                      2030-12-07).
+Change License:       Apache License, Version 2.0 (Apache-2.0)
+
+
+Business Source License 1.1
+
+License text copyright © 2017 MariaDB Corporation Ab, All Rights Reserved.
+"Business Source License" is a trademark of MariaDB Corporation Ab.
+
+Terms
+
+The Licensor hereby grants you the right to copy, modify, create derivative
+works, redistribute, and make non-production use of the Licensed Work. The
+Licensor may make an Additional Use Grant, above, permitting limited
+production use.
+
+Effective on the Change Date, or the fourth anniversary of the first publicly
+available distribution of a specific version of the Licensed Work under this
+License, whichever comes first, the Licensor hereby grants you rights under
+the terms of the Change License, and the rights granted in the paragraph
+above terminate.
+
+If your use of the Licensed Work does not comply with the requirements
+currently in effect as described in this License, you must purchase a
+commercial license from the Licensor, its affiliated entities, or authorized
+resellers, or you must refrain from using the Licensed Work.
+
+All copies of the original and modified Licensed Work, and derivative works
+of the Licensed Work, are subject to this License. This License applies
+separately for each version of the Licensed Work and the Change Date may vary
+for each version of the Licensed Work released by Licensor.
+
+You must conspicuously display this License on each original or modified copy
+of the Licensed Work. If you receive the Licensed Work in original or
+modified form from a third party, the terms and conditions set forth in this
+License apply to your use of that work.
+
+Any use of the Licensed Work in violation of this License will automatically
+terminate your rights under this License for the current and all other
+versions of the Licensed Work.
+
+This License does not grant you any right in any trademark or logo of
+Licensor or its affiliates (provided that you may use a trademark or logo of
+Licensor as expressly required by this License).
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSED WORK IS PROVIDED ON
+AN “AS IS” BASIS. LICENSOR HEREBY DISCLAIMS ALL WARRANTIES AND CONDITIONS,
+EXPRESS OR IMPLIED, INCLUDING (WITHOUT LIMITATION) WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, AND
+TITLE.
+
+MariaDB hereby grants you permission to use this License’s text to license
+your works, and to refer to it using the trademark “Business Source License”,
+as long as you comply with the Covenants of Licensor below.
+
+Covenants of Licensor
+
+In consideration of the right to use this License’s text and the “Business
+Source License” name and trademark, Licensor covenants to MariaDB, and to all
+other recipients of the licensed work to be provided by Licensor:
+
+1. To specify as the Change License the GPL Version 2.0 or any later version,
+   or a license that is compatible with GPL Version 2.0 or a later version,
+   where “compatible” means that software provided under the Change License can
+   be included in a program with software provided under GPL Version 2.0 or a
+   later version. Licensor may specify additional Change Licenses without
+   limitation.
+
+2. To either: (a) specify an additional grant of rights to use that does not
+   impose any additional restriction on the right granted in this License, as
+   the Additional Use Grant; or (b) insert the text “None”.
+
+3. To specify a Change Date.
+
+4. Not to modify this License in any other way.
+
+
+--- a/native/src/kernels/vk/attn_bf16_coop_d128.comp
++++ b/native/src/kernels/vk/attn_bf16_coop_d128.comp
+@@ -13,7 +13,7 @@
+ layout(set = 0, binding = 0, std430) readonly buffer BufQ { uvec4 q_v4[]; };
+ layout(set = 0, binding = 1, std430) readonly buffer BufK { uvec4 k_v4[]; };
+ layout(set = 0, binding = 2, std430) readonly buffer BufV { uvec4 v_v4[]; };
+-layout(set = 0, binding = 3, std430) writeonly buffer BufO { uvec4 o_v4[]; };
++layout(set = 0, binding = 3, std430) writeonly buffer BufO { uint o_words[]; };
+ 
+ layout(push_constant) uniform Push {
+   uint q_len;
+@@ -59,7 +59,7 @@
+ shared float16_t sm_kv[BC * SK];
+ shared float sm_s[4][16u * SS];
+ shared float16_t sm_p[4][16u * SP];
+-shared float sm_o[4][16u * 128u];
++
+ shared float sm_m[4][16];
+ shared float sm_l[4][16];
+ shared float sm_alpha[4][16];
+@@ -96,6 +96,8 @@
+ 
+     coopmat<float16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseA> q0, q1, q2, q3, q4, q5, q6, q7;
+     float sq = 1.0;
++    vec2 accum[32];
++    for(int x=0;x<32;x++)accum[x]=vec2(0.0);
+ 
+     if (active_sg) {
+       float q_lmax = 0.0;
+@@ -152,7 +154,7 @@
+         }
+         subgroupBarrier();
+       }
+-      for (uint idx = lane; idx < 16u * 128u; idx += sg_sz) sm_o[sg][idx] = 0.0;
++
+       for (uint r = lane; r < 16u; r += sg_sz) {
+         sm_m[sg][r] = -1e30;
+         sm_l[sg][r] = 0.0;
+@@ -366,28 +368,215 @@
+         coopMatLoad(p0, sm_p[sg], 0u, SP, gl_CooperativeMatrixLayoutRowMajor);
+         coopMatLoad(p1, sm_p[sg], 16u, SP, gl_CooperativeMatrixLayoutRowMajor);
+ 
+-        for (uint dc = 0u; dc < 128u; dc += 32u) {
++{
+           coopmat<float16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseB> vb0, vb1;
+           coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator> pv =
+               coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator>(0.0);
+-          coopMatLoad(vb0, sm_kv, 0u * SK + dc + 0u, SK, gl_CooperativeMatrixLayoutRowMajor);
+-          coopMatLoad(vb1, sm_kv, 16u * SK + dc + 0u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          coopMatLoad(vb0, sm_kv, 0u * SK + 0u + 0u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          coopMatLoad(vb1, sm_kv, 16u * SK + 0u + 0u, SK, gl_CooperativeMatrixLayoutRowMajor);
+           pv = coopMatMulAdd(p0, vb0, pv);
+           pv = coopMatMulAdd(p1, vb1, pv);
+           coopMatStore(pv, sm_s[sg], 0u, SS, gl_CooperativeMatrixLayoutRowMajor);
+ 
+           pv = coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator>(0.0);
+-          coopMatLoad(vb0, sm_kv, 0u * SK + dc + 16u, SK, gl_CooperativeMatrixLayoutRowMajor);
+-          coopMatLoad(vb1, sm_kv, 16u * SK + dc + 16u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          coopMatLoad(vb0, sm_kv, 0u * SK + 0u + 16u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          coopMatLoad(vb1, sm_kv, 16u * SK + 0u + 16u, SK, gl_CooperativeMatrixLayoutRowMajor);
+           pv = coopMatMulAdd(p0, vb0, pv);
+           pv = coopMatMulAdd(p1, vb1, pv);
+           coopMatStore(pv, sm_s[sg], 16u, SS, gl_CooperativeMatrixLayoutRowMajor);
+           subgroupBarrier();
+ 
+-          for (uint idx = lane; idx < 512u; idx += sg_sz) {
+-            uint r = idx >> 5u;
+-            uint c = idx & 31u;
+-            sm_o[sg][r * 128u + dc + c] = fma(sm_o[sg][r * 128u + dc + c], sm_alpha[sg][r], sm_s[sg][r * SS + c] * sv);
++
++          if(((lane >> 4u) + 0u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 0u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[0]=fma(accum[0], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 1u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 1u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[1]=fma(accum[1], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 2u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 2u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[2]=fma(accum[2], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 3u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 3u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[3]=fma(accum[3], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 4u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 4u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[4]=fma(accum[4], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 5u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 5u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[5]=fma(accum[5], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 6u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 6u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[6]=fma(accum[6], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 7u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 7u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[7]=fma(accum[7], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          subgroupBarrier();
++        }
++{
++          coopmat<float16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseB> vb0, vb1;
++          coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator> pv =
++              coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator>(0.0);
++          coopMatLoad(vb0, sm_kv, 0u * SK + 32u + 0u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          coopMatLoad(vb1, sm_kv, 16u * SK + 32u + 0u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          pv = coopMatMulAdd(p0, vb0, pv);
++          pv = coopMatMulAdd(p1, vb1, pv);
++          coopMatStore(pv, sm_s[sg], 0u, SS, gl_CooperativeMatrixLayoutRowMajor);
++
++          pv = coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator>(0.0);
++          coopMatLoad(vb0, sm_kv, 0u * SK + 32u + 16u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          coopMatLoad(vb1, sm_kv, 16u * SK + 32u + 16u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          pv = coopMatMulAdd(p0, vb0, pv);
++          pv = coopMatMulAdd(p1, vb1, pv);
++          coopMatStore(pv, sm_s[sg], 16u, SS, gl_CooperativeMatrixLayoutRowMajor);
++          subgroupBarrier();
++
++
++          if(((lane >> 4u) + 0u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 0u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[8]=fma(accum[8], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 1u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 1u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[9]=fma(accum[9], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 2u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 2u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[10]=fma(accum[10], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 3u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 3u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[11]=fma(accum[11], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 4u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 4u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[12]=fma(accum[12], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 5u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 5u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[13]=fma(accum[13], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 6u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 6u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[14]=fma(accum[14], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 7u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 7u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[15]=fma(accum[15], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          subgroupBarrier();
++        }
++{
++          coopmat<float16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseB> vb0, vb1;
++          coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator> pv =
++              coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator>(0.0);
++          coopMatLoad(vb0, sm_kv, 0u * SK + 64u + 0u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          coopMatLoad(vb1, sm_kv, 16u * SK + 64u + 0u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          pv = coopMatMulAdd(p0, vb0, pv);
++          pv = coopMatMulAdd(p1, vb1, pv);
++          coopMatStore(pv, sm_s[sg], 0u, SS, gl_CooperativeMatrixLayoutRowMajor);
++
++          pv = coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator>(0.0);
++          coopMatLoad(vb0, sm_kv, 0u * SK + 64u + 16u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          coopMatLoad(vb1, sm_kv, 16u * SK + 64u + 16u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          pv = coopMatMulAdd(p0, vb0, pv);
++          pv = coopMatMulAdd(p1, vb1, pv);
++          coopMatStore(pv, sm_s[sg], 16u, SS, gl_CooperativeMatrixLayoutRowMajor);
++          subgroupBarrier();
++
++
++          if(((lane >> 4u) + 0u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 0u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[16]=fma(accum[16], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 1u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 1u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[17]=fma(accum[17], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 2u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 2u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[18]=fma(accum[18], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 3u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 3u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[19]=fma(accum[19], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 4u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 4u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[20]=fma(accum[20], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 5u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 5u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[21]=fma(accum[21], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 6u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 6u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[22]=fma(accum[22], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 7u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 7u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[23]=fma(accum[23], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          subgroupBarrier();
++        }
++{
++          coopmat<float16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseB> vb0, vb1;
++          coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator> pv =
++              coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator>(0.0);
++          coopMatLoad(vb0, sm_kv, 0u * SK + 96u + 0u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          coopMatLoad(vb1, sm_kv, 16u * SK + 96u + 0u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          pv = coopMatMulAdd(p0, vb0, pv);
++          pv = coopMatMulAdd(p1, vb1, pv);
++          coopMatStore(pv, sm_s[sg], 0u, SS, gl_CooperativeMatrixLayoutRowMajor);
++
++          pv = coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator>(0.0);
++          coopMatLoad(vb0, sm_kv, 0u * SK + 96u + 16u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          coopMatLoad(vb1, sm_kv, 16u * SK + 96u + 16u, SK, gl_CooperativeMatrixLayoutRowMajor);
++          pv = coopMatMulAdd(p0, vb0, pv);
++          pv = coopMatMulAdd(p1, vb1, pv);
++          coopMatStore(pv, sm_s[sg], 16u, SS, gl_CooperativeMatrixLayoutRowMajor);
++          subgroupBarrier();
++
++
++          if(((lane >> 4u) + 0u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 0u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[24]=fma(accum[24], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 1u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 1u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[25]=fma(accum[25], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 2u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 2u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[26]=fma(accum[26], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 3u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 3u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[27]=fma(accum[27], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 4u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 4u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[28]=fma(accum[28], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 5u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 5u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[29]=fma(accum[29], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 6u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 6u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[30]=fma(accum[30], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
++          }
++          if(((lane >> 4u) + 7u * (sg_sz >> 4u))<16u){
++            uint r=((lane >> 4u) + 7u * (sg_sz >> 4u)), a=r*SS+2u*(lane&15u);
++            accum[31]=fma(accum[31], vec2(sm_alpha[sg][r]), vec2(sm_s[sg][a],sm_s[sg][a+1u])*sv);
+           }
+           subgroupBarrier();
+         }
+@@ -396,20 +585,198 @@
+     }
+ 
+     if (active_sg) {
+-      for (uint idx = lane; idx < 16u * 16u; idx += sg_sz) {
+-        uint r = idx >> 4u;
+-        uint p = idx & 15u;
+-        uint qi = sg_q_base + r;
+-        if (qi < pc.q_len) {
+-          float inv_l = (sm_l[sg][r] > 0.0) ? (1.0 / sm_l[sg][r]) : 0.0;
+-          uint src = r * 128u + p * 8u;
+-          uvec4 out_v;
+-          out_v.x = f32_to_bf16_bits(sm_o[sg][src + 0u] * inv_l) | (f32_to_bf16_bits(sm_o[sg][src + 1u] * inv_l) << 16u);
+-          out_v.y = f32_to_bf16_bits(sm_o[sg][src + 2u] * inv_l) | (f32_to_bf16_bits(sm_o[sg][src + 3u] * inv_l) << 16u);
+-          out_v.z = f32_to_bf16_bits(sm_o[sg][src + 4u] * inv_l) | (f32_to_bf16_bits(sm_o[sg][src + 5u] * inv_l) << 16u);
+-          out_v.w = f32_to_bf16_bits(sm_o[sg][src + 6u] * inv_l) | (f32_to_bf16_bits(sm_o[sg][src + 7u] * inv_l) << 16u);
+-          o_v4[seg_q_base + (qi * pc.q_heads + qh) * v4_per_head + p] = out_v;
+-        }
++
++      if(((lane >> 4u) + 0u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 0u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 0u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[0]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+0u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 1u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 1u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 1u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[1]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+0u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 2u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 2u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 2u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[2]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+0u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 3u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 3u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 3u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[3]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+0u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 4u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 4u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 4u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[4]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+0u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 5u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 5u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 5u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[5]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+0u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 6u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 6u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 6u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[6]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+0u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 7u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 7u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 7u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[7]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+0u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 0u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 0u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 0u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[8]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+16u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 1u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 1u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 1u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[9]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+16u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 2u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 2u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 2u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[10]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+16u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 3u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 3u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 3u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[11]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+16u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 4u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 4u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 4u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[12]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+16u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 5u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 5u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 5u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[13]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+16u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 6u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 6u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 6u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[14]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+16u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 7u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 7u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 7u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[15]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+16u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 0u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 0u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 0u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[16]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+32u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 1u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 1u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 1u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[17]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+32u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 2u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 2u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 2u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[18]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+32u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 3u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 3u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 3u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[19]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+32u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 4u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 4u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 4u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[20]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+32u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 5u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 5u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 5u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[21]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+32u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 6u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 6u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 6u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[22]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+32u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 7u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 7u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 7u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[23]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+32u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 0u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 0u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 0u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[24]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+48u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 1u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 1u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 1u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[25]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+48u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 2u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 2u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 2u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[26]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+48u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 3u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 3u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 3u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[27]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+48u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 4u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 4u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 4u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[28]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+48u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 5u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 5u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 5u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[29]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+48u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 6u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 6u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 6u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[30]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+48u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
++      }
++      if(((lane >> 4u) + 7u * (sg_sz >> 4u))<16u && sg_q_base+((lane >> 4u) + 7u * (sg_sz >> 4u))<pc.q_len){
++        uint r=((lane >> 4u) + 7u * (sg_sz >> 4u));
++        float inv_l=(sm_l[sg][r]>0.0)?(1.0/sm_l[sg][r]):0.0;
++        vec2 o=accum[31]*inv_l;
++        o_words[4u*seg_q_base+((sg_q_base+r)*pc.q_heads+qh)*64u+48u+(lane&15u)] = f32_to_bf16_bits(o.x)|(f32_to_bf16_bits(o.y)<<16u);
+       }
+     }
+     barrier();

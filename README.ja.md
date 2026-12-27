@@ -10,6 +10,12 @@
 
 [Framevote 006でRTX 3060とDGX Sparkの13組を見比べる](https://framevote.nabe2030.workers.dev/?round=006&lang=ja)。別途生成した標準設定の動画で、テキストエンコーダーの精度も異なります。
 
+## Radeon 8060S で HIP は99.47秒、Vulkan は186.22秒
+
+音声付き56フレームを3つのseedで測定しました。単発の平均生成時間はHIPで3.83%、Vulkanで20.39%短縮し、各方式で改良前後のMP4が一致しました。HIPは変換済み重みを再利用しています。
+
+[実測と高速化の仕組み](experiments/ryzen-ai/optimization/README.ja.md) · [パッチと手順](experiments/ryzen-ai/optimization/BUILD.md) · [CSV](experiments/ryzen-ai/optimization/runs.csv)
+
 ## AMD Ryzen AI Max+ 395 · tela-rocm v0.6.1 でも映像と音声が一致
 
 Linux の Radeon 8060S で、独自に移植した **v0.6.1-rocm.1 は初回110.68秒、重みのキャッシュ利用時は110.38秒と103.13秒**でした。旧版の初回は108.12秒、同じマシンで過去に測定した ComfyUI ROCm は215.51秒です。起動から音声付き56フレームの保存までを測りました。

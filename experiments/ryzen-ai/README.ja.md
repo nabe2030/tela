@@ -2,6 +2,12 @@
 
 [English](README.md) · [検証一覧](../../README.ja.md) · [完走した11回の測定値](results.csv) · [モデルのハッシュ](weights.sha256)
 
+## Radeon 8060S で HIP は99.47秒、Vulkan は186.22秒
+
+音声付き56フレームを3つのseedで測定しました。単発の平均生成時間はHIPで3.83%、Vulkanで20.39%短縮し、各方式で改良前後のMP4が一致しました。HIPは変換済み重みを再利用しています。
+
+[実測と高速化の仕組み](optimization/README.ja.md) · [パッチと手順](optimization/BUILD.md) · [CSV](optimization/runs.csv)
+
 ## 2026年12月27日 · Linux で新版を検証
 
 **[v0.6.1-rocm.1](https://github.com/renatofrlopes/tela-rocm/releases/tag/v0.6.1-rocm.1) でも旧版と同じ映像と音声を生成できました。** Radeon 8060S（gfx1151）向けに移植したコミュニティ版を使いました。新旧とも下記の同一条件で、毎回プロセスを起動し、グラフとプロンプトキャッシュを無効にしました。表の時間は保存までを含む実測値です。DiT はその内訳です。

@@ -10,6 +10,12 @@
 
 [Compare 13 RTX 3060 and DGX Spark pairs in Framevote 006](https://framevote.nabe2030.workers.dev/?round=006&lang=en). These separate standard renders also differ in text encoder precision.
 
+## Radeon 8060S · 99.47 s with HIP and 186.22 s with Vulkan
+
+Across three seeds, mean time to save 56 frames with sound fell by 3.83% on HIP with cached packed weights and 20.39% on Vulkan. All six before/after MP4 pairs matched byte for byte.
+
+[Paired results](experiments/ryzen-ai/optimization/README.md) · [Patches and build notes](experiments/ryzen-ai/optimization/BUILD.md) · [CSV](experiments/ryzen-ai/optimization/runs.csv)
+
 ## AMD Ryzen AI Max+ 395 · identical video and audio on two tela-rocm releases
 
 On Linux with the integrated Radeon 8060S, our **v0.6.1-rocm.1 port took 110.68 s with an empty weight cache and 110.38 s and 103.13 s on reuse**. The previous port took 108.12 s on its first run. Our earlier ComfyUI ROCm run took 215.51 s on the same machine. Times include startup and saving 56 frames with sound.

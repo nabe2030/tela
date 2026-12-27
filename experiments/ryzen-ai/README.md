@@ -2,6 +2,12 @@
 
 [日本語](README.ja.md) · [Project](../../README.md) · [Eleven completed runs](results.csv) · [Weight hashes](weights.sha256)
 
+## Radeon 8060S · 99.47 s with HIP and 186.22 s with Vulkan
+
+Across three seeds, mean time to save 56 frames with sound fell by 3.83% on HIP with cached packed weights and 20.39% on Vulkan. All six before/after MP4 pairs matched byte for byte.
+
+[Paired results](optimization/README.md) · [Patches and build notes](optimization/BUILD.md) · [CSV](optimization/runs.csv)
+
 ## 27 December 2026 · Linux update
 
 **[v0.6.1-rocm.1](https://github.com/renatofrlopes/tela-rocm/releases/tag/v0.6.1-rocm.1) reproduced the previous release’s video and audio exactly** with our local Radeon 8060S (gfx1151) port of the community fork. Both releases used the same settings below with graph replay and prompt caching off. Each timing covers a fresh process through saving the clip. DiT time is part of the total.

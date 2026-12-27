@@ -1,0 +1,283 @@
+Experimental gfx1151 patch by nabe2030 for 73581b2b043287d4e8e599a5117ac0303dcda194 after gfx1151.patch
+SPDX-License-Identifier: BUSL-1.1
+Keep this license with all copies.
+
+Sfumato AI — Tela (Business Source License 1.1)
+
+Licensor:             ScrapeGraphAI Inc. (d/b/a Sfumato AI)
+Licensed Work:        Tela, Copyright © 2026 ScrapeGraphAI Inc.
+Additional Use Grant:
+
+  You may make production use of the Licensed Work without a commercial
+  license, provided that all of the following conditions are met:
+
+  1. Eligibility: You are either:
+     (a) an individual using the Licensed Work for personal or non-commercial
+         purposes;
+     (b) an accredited academic or non-profit research institution using the
+         Licensed Work strictly for non-commercial research or education; or
+     (c) an individual (acting as a sole proprietor or commercial operator)
+         or a legal entity whose Total Finances are strictly less than
+         USD $1,000,000 (or equivalent in another currency).
+
+     "Total Finances" means the highest of: (i) trailing twelve-month (TTM)
+     or most recent fiscal year gross revenue; (ii) total cumulative external
+     funding raised (including equity, convertible instruments, debt, and
+     grants); or (iii) annual operating budget — calculated on a consolidated
+     basis across You and all Affiliates (any entity directly or indirectly
+     controlling, controlled by, or under common control with You, where
+     control means more than 50% ownership or voting power).
+
+  2. Exclusions from Production Grant: The production use grant in Section 1
+     does not include:
+     (a) using the Licensed Work in production on behalf of, or to provide
+         white-label or managed hosting for, any third-party entity whose
+         Total Finances equal or exceed USD $1,000,000 unless that entity
+         holds a valid Commercial License from Licensor; or
+     (b) offering the Licensed Work primarily as a standalone, general-purpose
+         hosted model inference API or managed compute service to third
+         parties in direct competition with Licensor's hosted services
+         (embedding the Licensed Work as an internal component of Your own
+         end-user application or product is permitted under Section 1(c)).
+
+  3. Growth Grace Period: If Your Total Finances reach or exceed
+     USD $1,000,000 during authorized production use under Section 1(c), You
+     have sixty (60) calendar days to either obtain a Commercial License from
+     Licensor (enterprise@scrapegraphai.com) or cease production use of the
+     Licensed Work.
+
+  4. No Liability: The foregoing grant is conditioned on Licensor having no
+     liability to You in any way, including for any direct, indirect,
+     general, special, incidental, or consequential damages arising out of
+     Your use of the Licensed Work.
+
+  Note on Third-Party Model Weights: This License applies solely to the
+  Licensed Work (software) and grants no rights to third-party pretrained
+  model weights, checkpoints, or datasets, which remain subject to their
+  respective licenses.
+
+Change Date:          Four (4) years from the date of first public
+                      distribution of this version (for this release:
+                      2030-12-07).
+Change License:       Apache License, Version 2.0 (Apache-2.0)
+
+
+Business Source License 1.1
+
+License text copyright © 2017 MariaDB Corporation Ab, All Rights Reserved.
+"Business Source License" is a trademark of MariaDB Corporation Ab.
+
+Terms
+
+The Licensor hereby grants you the right to copy, modify, create derivative
+works, redistribute, and make non-production use of the Licensed Work. The
+Licensor may make an Additional Use Grant, above, permitting limited
+production use.
+
+Effective on the Change Date, or the fourth anniversary of the first publicly
+available distribution of a specific version of the Licensed Work under this
+License, whichever comes first, the Licensor hereby grants you rights under
+the terms of the Change License, and the rights granted in the paragraph
+above terminate.
+
+If your use of the Licensed Work does not comply with the requirements
+currently in effect as described in this License, you must purchase a
+commercial license from the Licensor, its affiliated entities, or authorized
+resellers, or you must refrain from using the Licensed Work.
+
+All copies of the original and modified Licensed Work, and derivative works
+of the Licensed Work, are subject to this License. This License applies
+separately for each version of the Licensed Work and the Change Date may vary
+for each version of the Licensed Work released by Licensor.
+
+You must conspicuously display this License on each original or modified copy
+of the Licensed Work. If you receive the Licensed Work in original or
+modified form from a third party, the terms and conditions set forth in this
+License apply to your use of that work.
+
+Any use of the Licensed Work in violation of this License will automatically
+terminate your rights under this License for the current and all other
+versions of the Licensed Work.
+
+This License does not grant you any right in any trademark or logo of
+Licensor or its affiliates (provided that you may use a trademark or logo of
+Licensor as expressly required by this License).
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSED WORK IS PROVIDED ON
+AN “AS IS” BASIS. LICENSOR HEREBY DISCLAIMS ALL WARRANTIES AND CONDITIONS,
+EXPRESS OR IMPLIED, INCLUDING (WITHOUT LIMITATION) WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, AND
+TITLE.
+
+MariaDB hereby grants you permission to use this License’s text to license
+your works, and to refer to it using the trademark “Business Source License”,
+as long as you comply with the Covenants of Licensor below.
+
+Covenants of Licensor
+
+In consideration of the right to use this License’s text and the “Business
+Source License” name and trademark, Licensor covenants to MariaDB, and to all
+other recipients of the licensed work to be provided by Licensor:
+
+1. To specify as the Change License the GPL Version 2.0 or any later version,
+   or a license that is compatible with GPL Version 2.0 or a later version,
+   where “compatible” means that software provided under the Change License can
+   be included in a program with software provided under GPL Version 2.0 or a
+   later version. Licensor may specify additional Change Licenses without
+   limitation.
+
+2. To either: (a) specify an additional grant of rights to use that does not
+   impose any additional restriction on the right granted in this License, as
+   the Additional Use Grant; or (b) insert the text “None”.
+
+3. To specify a Change Date.
+
+4. Not to modify this License in any other way.
+
+
+--- a/native/src/kernels/attn/dense.cu
++++ b/native/src/kernels/attn/dense.cu
+@@ -1,3 +1,5 @@
++#include <cstdio>
++#include <cstdlib>
+ #include "kernels/attn/common/ptx.cuh"
+ #include "kernels/attn/dense_fp8.cuh"
+ #include "kernels/attn/phases.h"
+@@ -836,6 +838,33 @@
+ 
+ template <class Pv>
+ void dispatch(const Params& p, Shape shape, cudaStream_t stream) {
++#if defined(TELA_HIP)
++  if constexpr(std::is_same_v<Pv,PvInt8>){
++    if (p.rows>=6900 && p.rows<=7200) {
++      static const bool tune=std::getenv("TUNE_H3")!=nullptr;
++      static thread_local unsigned seq=0;
++      const int ids[]={123,122,82,42};
++      const char* v=std::getenv("H3_ATTN");
++      int id=tune?ids[seq++%4]:(v?std::atoi(v):0);
++      hipEvent_t b{},e{};
++      if(tune){hipEventCreate(&b);hipEventCreate(&e);hipEventRecord(b,stream);}
++      switch(id){
++        case 123:launch<Pv,12,3>(p,stream);break;
++        case 122:launch<Pv,12,2>(p,stream);break;
++        case 82:launch<Pv,8,2>(p,stream);break;
++        case 42:launch<Pv,4,2>(p,stream);break;
++        default:break;
++      }
++      if(tune){
++        float ms=-1;
++        hipEventRecord(e,stream);hipEventSynchronize(e);hipEventElapsedTime(&ms,b,e);
++        std::fprintf(stderr,"OPT ATTN %d %d %d 128 %d %.6f\n",0,p.rows,p.heads,id,double(ms));
++        hipEventDestroy(b);hipEventDestroy(e);
++      }
++      if(id==123 || id==122 || id==82 || id==42)return;
++    }
++  }
++#endif
+   switch (shape.warps * 10 + shape.stages) {
+     case 42:
+       if constexpr (!std::is_same_v<Pv, PvF16>) return launch<Pv, 4, 2>(p, stream);
+--- a/native/src/kernels/linear/int8.cu
++++ b/native/src/kernels/linear/int8.cu
+@@ -1,3 +1,5 @@
++#include <cstdio>
++#include <cstdlib>
+ #include "core/check.h"
+ #include "core/math.h"
+ #include "kernels/common/convert.cuh"
+@@ -1145,7 +1147,10 @@
+   const int tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
+   const int wm = warp >> 2, wn = warp & 3;
+   const int lrow = lane & 15, lk = (lane >> 4) * 8;
+-  const int row0 = blockIdx.y * i8_bm, col0 = blockIdx.x * bn;
++  const int out_x = gridDim.z > 1 ? blockIdx.y : blockIdx.x;
++  const int out_y = gridDim.z > 1 ? blockIdx.z * gridDim.x + blockIdx.x : blockIdx.y;
++  const int row0 = out_y * i8_bm, col0 = out_x * bn;
++  if (row0 >= p.m) return;
+   const bool vec = (p.k % 16) == 0;
+ 
+   // Thread t moves 16-byte chunks t + 256 h of the A and B tiles (4 chunks per 64-byte row). The general path
+@@ -1257,6 +1262,7 @@
+   }
+ 
+ 
++  if constexpr (Branched) {
+   // gfx1151 accumulates alternating rows. Convert once per tile after K.
+ #pragma unroll
+   for(int b=0;b<nb;b++)
+@@ -1273,6 +1279,7 @@
+           acc[b][mi][ni][2*j+1]=high?hi:other;
+         }
+       }
++  }
+   // Epilogue, per wave in passes of 32 columns: the lane's values (column lane%16, rows 8*(lane/16) + v of each
+   // 16 x 16 tile) are rounded to bf16 into the wave's 64 x 32 smem tile, which is then written out as 16-byte row
+   // chunks; the gate reads h and its table row in the same chunks. The last K step ended with a barrier, so the
+@@ -1286,7 +1293,7 @@
+ #pragma unroll
+   for (int mi = 0; mi < mi_n; ++mi)
+ #pragma unroll
+-    for (int v = 0; v < 8; ++v) xs[mi][v] = p.x_scale[min(row0 + wm * i8_wrows + mi * 16 + lk + v, p.m - 1)];
++    for (int v = 0; v < 8; ++v) xs[mi][v] = p.x_scale[min(row0 + wm * i8_wrows + mi * 16 + (Branched ? lk + v : (lane >> 4) + 2 * v), p.m - 1)];
+   if constexpr (E == Int8Epi::qkv_rope) {
+     // Per 16-row slice of each wave: the 32 x 256 fp32 results go to smem, then each wave norms and rotates 4 whole
+     // rows (the head spans all four n waves), in the CUDA kernel's lane order so its fmaf chain and xor tree match.
+@@ -1294,7 +1301,7 @@
+     static_assert(2 * 16 * f_ld * int(sizeof(float)) <= int(sizeof(tiles)));
+     float* const f32 = reinterpret_cast<float*>(&tiles[0][0]);
+     const int8::QkvRopeD256& rope = p.rope;
+-    const bool is_q = int(blockIdx.x) < rope.heads, is_qk = int(blockIdx.x) < 2 * rope.heads;
++    const bool is_q = out_x < rope.heads, is_qk = out_x < 2 * rope.heads;
+     const int j = lane * 4;
+     float nw[8] = {};
+     if (is_qk) {
+@@ -1316,7 +1323,7 @@
+       for (int ni = 0; ni < ns; ++ni)
+ #pragma unroll
+         for (int v = 0; v < 8; ++v)
+-          f32[(wm * 16 + lk + v) * f_ld + wn * wcols + ni * 16 + lrow] =
++          f32[(wm * 16 + (Branched ? lk + v : (lane >> 4) + 2 * v)) * f_ld + wn * wcols + ni * 16 + lrow] =
+               __fadd_rn(__fmul_rn(__fmul_rn(float(acc[0][mi][ni][v]), xs[mi][v]), ws[ni]), bias[ni]);
+       lds_barrier();
+ #pragma unroll
+@@ -1413,7 +1420,7 @@
+           } else {
+             out = float(acc[0][mi][ni][v]) * xs[mi][v] * ws0 + bias0;
+           }
+-          *reinterpret_cast<__nv_bfloat16*>(stage + (mi * 16 + lk + v) * st_ld + (j * 16 + lrow) * 2) =
++          *reinterpret_cast<__nv_bfloat16*>(stage + (mi * 16 + (Branched ? lk + v : (lane >> 4) + 2 * v)) * st_ld + (j * 16 + lrow) * 2) =
+               __float2bfloat16_rn(out);
+         }
+       }
+@@ -1466,7 +1473,30 @@
+   constexpr int bn = E == Int8Epi::swiglu ? i8_brows / 2 : i8_brows;
+   if (std::size_t(args.n) * (E == Int8Epi::swiglu ? 2 : 1) * args.k > 0xffffffffu)
+     throw std::invalid_argument("int8 GEMM: the weight exceeds the kernel's 32-bit load offsets");
+-  const dim3 grid(unsigned((args.n + bn - 1) / bn), unsigned((args.m + i8_bm - 1) / i8_bm));
++  dim3 grid(unsigned((args.n + bn - 1) / bn), unsigned((args.m + i8_bm - 1) / i8_bm));
++  static const bool tune=std::getenv("TUNE_H3")!=nullptr;
++  static const int group=[](){const char* v=std::getenv("H3_GROUP");return v?std::atoi(v):0;}();
++  const bool target=(args.m>=6900 && args.m<=7200 && args.k>=4096);
++  static thread_local unsigned seq=0;
++  const unsigned turn=(tune && target)?seq++:0;
++  const int groups[]={0,8,16,32};
++  const int g=tune?groups[turn%4]:group;
++  if(target && g>0 && grid.y>unsigned(g))grid=dim3(g,grid.x,(grid.y+g-1)/g);
++  struct Timer061 {
++    hipEvent_t start{},end{};
++    cudaStream_t stream;
++    const Int8GemmArgs& a;
++    int group,ep;
++    ~Timer061(){
++      if(!start)return;
++      float ms=-1;
++      hipEventRecord(end,stream);hipEventSynchronize(end);hipEventElapsedTime(&ms,start,end);
++      std::fprintf(stderr,"OPT GEMM %d %d %d %d %d %.6f\n",ep,a.m,a.n,a.k,group,double(ms));
++      hipEventDestroy(start);hipEventDestroy(end);
++    }
++  } timer{{},{},stream,args,g,int(E)};
++  if(tune && target){hipEventCreate(&timer.start);hipEventCreate(&timer.end);hipEventRecord(timer.start,stream);}
++
+   if constexpr (E == Int8Epi::swiglu) {
+     if (args.branch_count > 0) {
+       if (args.k % i8_bk == 0) int8_gemm_kernel<E, true, true><<<grid, i8_threads, 0, stream>>>(args);

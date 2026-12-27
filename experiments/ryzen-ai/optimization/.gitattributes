@@ -1,0 +1,6 @@
+*.patch -text
+LICENSE -text
+*args.json text eol=lf
+*.csv text eol=lf
+*.md text eol=lf
+SHA256SUMS text eol=lf

@@ -1,0 +1,608 @@
+Experimental gfx1151 patch by nabe2030 for 58cc9c1ddd4f2129b94b3b0ada87240d0c8533a7 
+SPDX-License-Identifier: BUSL-1.1
+Keep this license with all copies.
+
+Sfumato AI — Tela (Business Source License 1.1)
+
+Licensor:             ScrapeGraphAI Inc. (d/b/a Sfumato AI)
+Licensed Work:        Tela, Copyright © 2026 ScrapeGraphAI Inc.
+Additional Use Grant:
+
+  You may make production use of the Licensed Work without a commercial
+  license, provided that all of the following conditions are met:
+
+  1. Eligibility: You are either:
+     (a) an individual using the Licensed Work for personal or non-commercial
+         purposes;
+     (b) an accredited academic or non-profit research institution using the
+         Licensed Work strictly for non-commercial research or education; or
+     (c) an individual (acting as a sole proprietor or commercial operator)
+         or a legal entity whose Total Finances are strictly less than
+         USD $1,000,000 (or equivalent in another currency).
+
+     "Total Finances" means the highest of: (i) trailing twelve-month (TTM)
+     or most recent fiscal year gross revenue; (ii) total cumulative external
+     funding raised (including equity, convertible instruments, debt, and
+     grants); or (iii) annual operating budget — calculated on a consolidated
+     basis across You and all Affiliates (any entity directly or indirectly
+     controlling, controlled by, or under common control with You, where
+     control means more than 50% ownership or voting power).
+
+  2. Exclusions from Production Grant: The production use grant in Section 1
+     does not include:
+     (a) using the Licensed Work in production on behalf of, or to provide
+         white-label or managed hosting for, any third-party entity whose
+         Total Finances equal or exceed USD $1,000,000 unless that entity
+         holds a valid Commercial License from Licensor; or
+     (b) offering the Licensed Work primarily as a standalone, general-purpose
+         hosted model inference API or managed compute service to third
+         parties in direct competition with Licensor's hosted services
+         (embedding the Licensed Work as an internal component of Your own
+         end-user application or product is permitted under Section 1(c)).
+
+  3. Growth Grace Period: If Your Total Finances reach or exceed
+     USD $1,000,000 during authorized production use under Section 1(c), You
+     have sixty (60) calendar days to either obtain a Commercial License from
+     Licensor (enterprise@scrapegraphai.com) or cease production use of the
+     Licensed Work.
+
+  4. No Liability: The foregoing grant is conditioned on Licensor having no
+     liability to You in any way, including for any direct, indirect,
+     general, special, incidental, or consequential damages arising out of
+     Your use of the Licensed Work.
+
+  Note on Third-Party Model Weights: This License applies solely to the
+  Licensed Work (software) and grants no rights to third-party pretrained
+  model weights, checkpoints, or datasets, which remain subject to their
+  respective licenses.
+
+Change Date:          Four (4) years from the date of first public
+                      distribution of this version (for this release:
+                      2030-12-07).
+Change License:       Apache License, Version 2.0 (Apache-2.0)
+
+
+Business Source License 1.1
+
+License text copyright © 2017 MariaDB Corporation Ab, All Rights Reserved.
+"Business Source License" is a trademark of MariaDB Corporation Ab.
+
+Terms
+
+The Licensor hereby grants you the right to copy, modify, create derivative
+works, redistribute, and make non-production use of the Licensed Work. The
+Licensor may make an Additional Use Grant, above, permitting limited
+production use.
+
+Effective on the Change Date, or the fourth anniversary of the first publicly
+available distribution of a specific version of the Licensed Work under this
+License, whichever comes first, the Licensor hereby grants you rights under
+the terms of the Change License, and the rights granted in the paragraph
+above terminate.
+
+If your use of the Licensed Work does not comply with the requirements
+currently in effect as described in this License, you must purchase a
+commercial license from the Licensor, its affiliated entities, or authorized
+resellers, or you must refrain from using the Licensed Work.
+
+All copies of the original and modified Licensed Work, and derivative works
+of the Licensed Work, are subject to this License. This License applies
+separately for each version of the Licensed Work and the Change Date may vary
+for each version of the Licensed Work released by Licensor.
+
+You must conspicuously display this License on each original or modified copy
+of the Licensed Work. If you receive the Licensed Work in original or
+modified form from a third party, the terms and conditions set forth in this
+License apply to your use of that work.
+
+Any use of the Licensed Work in violation of this License will automatically
+terminate your rights under this License for the current and all other
+versions of the Licensed Work.
+
+This License does not grant you any right in any trademark or logo of
+Licensor or its affiliates (provided that you may use a trademark or logo of
+Licensor as expressly required by this License).
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSED WORK IS PROVIDED ON
+AN “AS IS” BASIS. LICENSOR HEREBY DISCLAIMS ALL WARRANTIES AND CONDITIONS,
+EXPRESS OR IMPLIED, INCLUDING (WITHOUT LIMITATION) WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, AND
+TITLE.
+
+MariaDB hereby grants you permission to use this License’s text to license
+your works, and to refer to it using the trademark “Business Source License”,
+as long as you comply with the Covenants of Licensor below.
+
+Covenants of Licensor
+
+In consideration of the right to use this License’s text and the “Business
+Source License” name and trademark, Licensor covenants to MariaDB, and to all
+other recipients of the licensed work to be provided by Licensor:
+
+1. To specify as the Change License the GPL Version 2.0 or any later version,
+   or a license that is compatible with GPL Version 2.0 or a later version,
+   where “compatible” means that software provided under the Change License can
+   be included in a program with software provided under GPL Version 2.0 or a
+   later version. Licensor may specify additional Change Licenses without
+   limitation.
+
+2. To either: (a) specify an additional grant of rights to use that does not
+   impose any additional restriction on the right granted in this License, as
+   the Additional Use Grant; or (b) insert the text “None”.
+
+3. To specify a Change Date.
+
+4. Not to modify this License in any other way.
+
+
+--- a/native/src/models/qwen3vl/vk.cpp
++++ b/native/src/models/qwen3vl/vk.cpp
+@@ -760,10 +760,11 @@
+   } else {
+     const auto& q_w = st.at(l0 + "self_attn.q_proj.weight");
+     const auto& k_w = st.at(l0 + "self_attn.k_proj.weight");
+-    const auto& gu_w = st.at(gu_stem + ".weight");
++    const bool split = !st.has(gu_stem + ".weight");
++    const auto& gu_w = st.at(split ? l0+"mlp.gate_proj.weight" : gu_stem+".weight");
+     cfg.q_heads = static_cast<int>(q_w.shape[0]) / cfg.head_dim;
+     cfg.kv_heads = static_cast<int>(k_w.shape[0]) / cfg.head_dim;
+-    cfg.intermediate = static_cast<int>(gu_w.shape[0]) / 2;
++    cfg.intermediate = static_cast<int>(gu_w.shape[0]) / (split ? 1 : 2);
+   }
+ 
+   const bool has_qkv_bias = st.has(l0 + "self_attn.q_proj.bias") || st.has(l0 + "self_attn.qkv_proj.bias");
+--- a/native/src/nn/vk.cpp
++++ b/native/src/nn/vk.cpp
+@@ -317,6 +317,49 @@
+   return lin;
+ }
+ 
++
++// Comfy NVFP4, high nibble first. Keep packed weights. Append per-row
++// global scales and per-column activation multipliers to the block scales.
++static Linear comfy_fp4(vk::Context& ctx, const Safetensors& st, std::string p) {
++  std::vector<std::string> parts{p};
++  if (p.ends_with("gate_up_proj")) {
++    p.resize(p.size()-12);
++    parts={p+"gate_proj",p+"up_proj"};
++  }
++  const auto& shape=st.at(parts.front()+".weight").shape;
++  if(shape.size()!=2 || shape[0]<=0 || shape[0]>32768 || shape[0]%128 ||
++     shape[1]<=0 || shape[1]>16384 || shape[1]%32) throw std::runtime_error("unsupported FP4 dimensions");
++  const size_t m=shape[0], n=m*parts.size(), k=shape[1]*2, b=k/16;
++  std::vector<unsigned char> w(n*k/2);
++  std::vector<float> scales(n*b/4+n+k,1.0f);
++  for(size_t i=0;i<parts.size();++i) {
++    const auto& key=parts[i];
++    const auto& q=st.at(key+".weight");
++    const auto& s=st.at(key+".weight_scale");
++    if(q.shape!=shape || q.bytes!=m*k/2 || s.bytes!=m*b)
++      throw std::runtime_error("FP4 tensor size mismatch");
++    std::memcpy(w.data()+i*q.bytes,q.data,q.bytes);
++    std::memcpy(reinterpret_cast<unsigned char*>(scales.data())+i*s.bytes,s.data,s.bytes);
++    float gs=static_cast<float>(read_scalar_f64(st,key+".weight_scale_2"));
++    for(size_t j=0;j<m;j++) scales[n*b/4+i*m+j]=gs;
++    if(st.has(key+".pre_quant_scale")) {
++      const auto v=read_as<BF16>(st,key+".pre_quant_scale");
++      if(parts.size()!=1 || v.size()!=k) throw std::runtime_error("FP4 input scale mismatch");
++      for(size_t j=0;j<k;++j) scales[n*b/4+n+j]=host_dtype::bf16_to_float(v[j]);
++    }
++  }
++  Linear lin;
++  lin.format=WeightFormat::nvfp4;
++  lin.global_scale=-1.0f;
++  lin.in_features=int(k);
++  lin.out_features=int(n);
++  lin.weight=vk::Buffer(ctx,w.size(),vk::MemoryUsage::device_local);
++  lin.weight.upload(ctx,w.data(),w.size());
++  lin.scale=vk::Buffer(ctx,scales.size()*4,vk::MemoryUsage::device_local);
++  lin.scale.upload(ctx,scales.data(),scales.size()*4);
++  return lin;
++}
++
+ Linear Linear::load_auto(vk::Context& ctx, const Safetensors& st, std::string_view prefix, WeightFormat fmt,
+                          int group_size, float global_scale, const vk_lora::Stack* lora) {
+   const std::string wk = join_key(prefix, ".weight");
+@@ -329,6 +372,9 @@
+     case WeightFormat::int4:
+       return load_int4(ctx, st, wk, join_key(prefix, ".weight_scale"), group_size, bk, lora);
+     case WeightFormat::nvfp4: {
++      if (st.has(std::string(prefix)+".weight_scale_2") ||
++          (prefix.ends_with("gate_up_proj") && !st.has(wk)))
++        return comfy_fp4(ctx,st,std::string(prefix));
+       float gs = global_scale;
+       const std::string gsk = join_key(prefix, ".weight_global_scale");
+       if (st.has(gsk)) gs = static_cast<float>(read_scalar_f64(st, gsk));
+@@ -418,7 +464,7 @@
+   const std::string attn_prefix = st.has(join_key(prefix, "self_attn.q_proj.weight"))
+                                       ? join_key(prefix, "self_attn.")
+                                       : std::string(prefix);
+-  const std::string mlp_prefix = st.has(join_key(prefix, "mlp.gate_up_proj.weight"))
++  const std::string mlp_prefix = (st.has(join_key(prefix, "mlp.gate_up_proj.weight")) || st.has(join_key(prefix, "mlp.gate_proj.weight")))
+                                      ? join_key(prefix, "mlp.")
+                                      : std::string(prefix);
+ 
+--- a/native/src/kernels/vk/gemm_nvfp4.comp
++++ b/native/src/kernels/vk/gemm_nvfp4.comp
+@@ -40,9 +40,17 @@
+   uint word = b_words[row * row_words + (col >> 3u)];
+   uint code = (word >> ((col & 7u) * 4u)) & 0xFu;
+   uint bs_idx = row * blocks_per_row + (col >> 4u);
++  float extra = 1.0;
++  if (pc.global_scale < 0.0) {
++    uint block = col >> 4u;
++    bs_idx = ((row/128u)*(blocks_per_row/4u) + block/4u)*512u + (row%32u)*16u + ((row%128u)/32u)*4u + block%4u;
++    uint base = pc.n*blocks_per_row/4u;
++    extra = uintBitsToFloat(bs_words[base+row])*uintBitsToFloat(bs_words[base+pc.n+col]);
++    code = (word >> (((col & 7u)^1u)*4u)) & 15u;
++  }
+   uint bs_word = bs_words[bs_idx >> 2u];
+   uint bs_code = (bs_word >> ((bs_idx & 3u) * 8u)) & 0xFFu;
+-  return E2M1_LUT[code] * decode_ue4m3(bs_code);
++  return E2M1_LUT[code] * decode_ue4m3(bs_code) * extra;
+ }
+ 
+ float read_bf16_bias(uint idx) {
+@@ -74,7 +82,7 @@
+   uint tile_col = gl_WorkGroupID.x * 64u;
+   uint row_words = (pc.k + 7u) >> 3u;
+   uint blocks_per_row = (pc.k + 15u) >> 4u;
+-  bool fast_b = ((pc.k & 7u) == 0u);
++  bool fast_b = pc.global_scale >= 0.0 && ((pc.k & 7u) == 0u);
+ 
+   float acc[4][4];
+   for (uint mr = 0u; mr < 4u; ++mr) {
+@@ -154,13 +162,13 @@
+     uint gr = gr0 + mr;
+     if (gr >= pc.m) break;
+     if (gc0 + 1u < pc.n) {
+-      float v0 = acc[mr][0] * pc.global_scale + bi0;
+-      float v1 = acc[mr][1] * pc.global_scale + bi1;
++      float v0 = acc[mr][0] * abs(pc.global_scale) + bi0;
++      float v1 = acc[mr][1] * abs(pc.global_scale) + bi1;
+       c_words[gr * n_half + (gc0 >> 1u)] = f32_to_bf16_bits(v0) | (f32_to_bf16_bits(v1) << 16u);
+     }
+     if (gc0 + 3u < pc.n) {
+-      float v2 = acc[mr][2] * pc.global_scale + bi2;
+-      float v3 = acc[mr][3] * pc.global_scale + bi3;
++      float v2 = acc[mr][2] * abs(pc.global_scale) + bi2;
++      float v3 = acc[mr][3] * abs(pc.global_scale) + bi3;
+       c_words[gr * n_half + ((gc0 + 2u) >> 1u)] = f32_to_bf16_bits(v2) | (f32_to_bf16_bits(v3) << 16u);
+     }
+   }
+--- a/native/src/kernels/vk/ops.cpp
++++ b/native/src/kernels/vk/ops.cpp
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ #include "kernels/vk/ops.h"
+ 
+ #include "core/dtype.h"
+@@ -614,8 +615,8 @@
+   }
+ 
+ #ifdef TELA_VK_HAVE_COOP_MAT_INT8
+-  if (has_coop_mat_int8_ && m >= 64 && n >= 64 && k >= 64 && (k % 16) == 0 && (b_i8.offset % 16u) == 0u) {
+-    const std::size_t act_bytes = std::size_t(m) * std::size_t(k);
++  if (!std::getenv("H3_W16") && has_coop_mat_int8_ && m >= 64 && n >= 64 && k >= 64 && (k % 16) == 0 && (b_i8.offset % 16u) == 0u) {
++    batch.mark("pack",m,n,k); const std::size_t act_bytes = std::size_t(m) * std::size_t(k);
+     const std::size_t sc_bytes = std::size_t(m) * sizeof(float);
+     ensure_i8_workspace(batch, act_bytes, sc_bytes);
+     const vk::BufferBinding a_i8{&i8_act_buf_, 0, (act_bytes + 15u) & ~std::size_t(15u)};
+@@ -632,7 +633,7 @@
+       i8_cache_ = {batch.id(), batch.barrier_epoch(), a.buffer, a.offset, m, k, false, true};
+     }
+ 
+-    auto& pipe = ensure_pipeline(gemm_w8a8_coop_, vk_shaders::k_gemm_w8a8_coop_spv, 6, sizeof(GemmPush),
++    batch.mark("gemm_w8a8_coop",m,n,k); auto& pipe = ensure_pipeline(gemm_w8a8_coop_, vk_shaders::k_gemm_w8a8_coop_spv, 6, sizeof(GemmPush),
+                                  ctx_->info().preferred_coop_subgroup_size);
+     const GemmPush pc{std::uint32_t(m), std::uint32_t(n), std::uint32_t(k), bias ? 1u : 0u};
+     const std::array<vk::BufferBinding, 6> bindings = {{a_i8, b_i8, a_sc, scale, bias ? *bias : dummy_binding(), c}};
+@@ -648,7 +649,7 @@
+   const std::array<vk::BufferBinding, 5> bindings = {{a, b_i8, scale, bias ? *bias : dummy_binding(), c}};
+ #ifdef TELA_VK_HAVE_COOP_MAT
+   if (has_coop_mat_fp16_ && m >= 16 && n >= 16 && k >= 16) {
+-    auto& pipe = ensure_pipeline(gemm_w8a16_coop_, vk_shaders::k_gemm_w8a16_coop_spv, 5, sizeof(GemmPush),
++    batch.mark("gemm_w8a16_coop",m,n,k); auto& pipe = ensure_pipeline(gemm_w8a16_coop_, vk_shaders::k_gemm_w8a16_coop_spv, 5, sizeof(GemmPush),
+                                  ctx_->info().preferred_coop_subgroup_size);
+     batch.track(&pipe);
+     pipe.record_dispatch(batch.cmd(), bindings, div_up_u32(std::uint32_t(n), 128u),
+@@ -656,7 +657,7 @@
+     return;
+   }
+ #endif
+-  auto& pipe = ensure_pipeline(gemm_int8_, vk_shaders::k_gemm_int8_spv, 5, sizeof(GemmPush));
++  batch.mark("gemm_int8",m,n,k); auto& pipe = ensure_pipeline(gemm_int8_, vk_shaders::k_gemm_int8_spv, 5, sizeof(GemmPush));
+   batch.track(&pipe);
+   pipe.record_dispatch(batch.cmd(), bindings, div_up_u32(std::uint32_t(n), 64u),
+                        div_up_u32(std::uint32_t(m), 64u), 1u, &pc, sizeof(pc), batch.bound_pipeline_cache());
+@@ -677,8 +678,8 @@
+   if (bias) require_bytes(*bias, std::size_t(n) * sizeof(std::uint16_t), "gemm_int8_convrot", "bias");
+ 
+ #ifdef TELA_VK_HAVE_COOP_MAT_INT8
+-  if (has_coop_mat_int8_ && m >= 64 && n >= 64 && (b_i8.offset % 16u) == 0u) {
+-    const std::size_t act_bytes = std::size_t(m) * std::size_t(k);
++  if (!std::getenv("H3_W16") && has_coop_mat_int8_ && m >= 64 && n >= 64 && (b_i8.offset % 16u) == 0u) {
++    batch.mark("pack",m,n,k); const std::size_t act_bytes = std::size_t(m) * std::size_t(k);
+     const std::size_t sc_bytes = std::size_t(m) * sizeof(float);
+     ensure_i8_workspace(batch, act_bytes, sc_bytes);
+     const vk::BufferBinding a_i8{&i8_act_buf_, 0, act_bytes};
+@@ -695,7 +696,7 @@
+       i8_cache_ = {batch.id(), batch.barrier_epoch(), a.buffer, a.offset, m, k, true, true};
+     }
+ 
+-    auto& pipe = ensure_pipeline(gemm_w8a8_coop_, vk_shaders::k_gemm_w8a8_coop_spv, 6, sizeof(GemmPush),
++    batch.mark("gemm_w8a8_coop",m,n,k); auto& pipe = ensure_pipeline(gemm_w8a8_coop_, vk_shaders::k_gemm_w8a8_coop_spv, 6, sizeof(GemmPush),
+                                  ctx_->info().preferred_coop_subgroup_size);
+     const GemmPush pc{std::uint32_t(m), std::uint32_t(n), std::uint32_t(k), bias ? 1u : 0u};
+     const std::array<vk::BufferBinding, 6> bindings = {{a_i8, b_i8, a_sc, scale, bias ? *bias : dummy_binding(), c}};
+@@ -730,7 +731,7 @@
+   const std::array<vk::BufferBinding, 5> bindings = {{rot, b_i8, scale, bias ? *bias : dummy_binding(), c}};
+ #ifdef TELA_VK_HAVE_COOP_MAT
+   if (has_coop_mat_fp16_ && m >= 16 && n >= 16 && k >= 16) {
+-    auto& pipe = ensure_pipeline(gemm_w8a16_coop_, vk_shaders::k_gemm_w8a16_coop_spv, 5, sizeof(GemmPush),
++    batch.mark("gemm_w8a16_coop",m,n,k); auto& pipe = ensure_pipeline(gemm_w8a16_coop_, vk_shaders::k_gemm_w8a16_coop_spv, 5, sizeof(GemmPush),
+                                  ctx_->info().preferred_coop_subgroup_size);
+     batch.track(&pipe);
+     pipe.record_dispatch(batch.cmd(), bindings, div_up_u32(std::uint32_t(n), 128u),
+@@ -738,7 +739,7 @@
+     return;
+   }
+ #endif
+-  auto& pipe = ensure_pipeline(gemm_int8_, vk_shaders::k_gemm_int8_spv, 5, sizeof(GemmPush));
++  batch.mark("gemm_int8",m,n,k); auto& pipe = ensure_pipeline(gemm_int8_, vk_shaders::k_gemm_int8_spv, 5, sizeof(GemmPush));
+   batch.track(&pipe);
+   pipe.record_dispatch(batch.cmd(), bindings, div_up_u32(std::uint32_t(n), 64u),
+                        div_up_u32(std::uint32_t(m), 64u), 1u, &pc, sizeof(pc), batch.bound_pipeline_cache());
+@@ -770,9 +771,9 @@
+ 
+ #ifdef TELA_VK_HAVE_COOP_MAT_INT8
+   const bool pow2_gs = (group_size >= 16) && ((group_size & (group_size - 1)) == 0);
+-  if (has_coop_mat_int8_ && m >= 64 && n >= 64 && k >= 64 && (k % 16) == 0 && pow2_gs &&
++  if (!std::getenv("H3_W16") && has_coop_mat_int8_ && m >= 64 && n >= 64 && k >= 64 && (k % 16) == 0 && pow2_gs &&
+       (w_packed.offset % 8u) == 0u && (s_rel.offset % 4u) == 0u) {
+-    const std::size_t act_bytes = std::size_t(m) * std::size_t(k);
++    batch.mark("pack",m,n,k); const std::size_t act_bytes = std::size_t(m) * std::size_t(k);
+     const std::size_t sc_bytes = std::size_t(m) * sizeof(float);
+     ensure_i8_workspace(batch, act_bytes, sc_bytes);
+     const vk::BufferBinding a_i8{&i8_act_buf_, 0, (act_bytes + 15u) & ~std::size_t(15u)};
+@@ -924,7 +925,8 @@
+   require_bytes(c, std::size_t(m) * std::size_t(n) * sizeof(std::uint16_t), "gemm_nvfp4", "c");
+   if (bias) require_bytes(*bias, std::size_t(n) * sizeof(std::uint16_t), "gemm_nvfp4", "bias");
+ 
+-  if (m <= 8 && (k % 16) == 0) {
++  if(global_scale<0)require_bytes(block_scale,bs_need+(std::size_t(n)+k)*sizeof(float),"comfy_nvfp4","extended");
++  if (global_scale>=0 && m <= 8 && (k % 16) == 0) {
+     auto& pipe = ensure_pipeline(gemm_skinny_, vk_shaders::k_gemm_skinny_spv, 5, sizeof(GemmSkinnyPush));
+     const std::uint32_t sg = std::max<std::uint32_t>(ctx_->info().subgroup_size, 32u);
+     const std::uint32_t pairs_per_wg = std::max<std::uint32_t>(256u / sg, 1u);
+@@ -940,7 +942,7 @@
+   const GemmNvfp4Push pc{std::uint32_t(m), std::uint32_t(n), std::uint32_t(k), global_scale, bias ? 1u : 0u};
+   const std::array<vk::BufferBinding, 5> bindings = {{a, b_fp4, block_scale, bias ? *bias : dummy_binding(), c}};
+ #ifdef TELA_VK_HAVE_COOP_MAT
+-  if (has_coop_mat_fp16_ && m >= 16 && n >= 16 && k >= 16 && (k % 8) == 0) {
++  if (global_scale>=0 && has_coop_mat_fp16_ && m >= 16 && n >= 16 && k >= 16 && (k % 8) == 0) {
+     auto& pipe = ensure_pipeline(gemm_nvfp4_coop_, vk_shaders::k_gemm_nvfp4_coop_spv, 5, sizeof(GemmNvfp4Push),
+                                  ctx_->info().preferred_coop_subgroup_size);
+     batch.track(&pipe);
+@@ -1542,7 +1544,7 @@
+   const bool aligned16 = ((q.offset | k.offset | v.offset | out.offset) & 15u) == 0u;
+   if (has_coop_mat_fp16_ && ctx_->info().max_shared_mem_bytes >= 40960u && params.head_dim == 64 &&
+       params.q_len >= 16 && params.kv_len >= 32) {
+-    auto& pipe = ensure_pipeline(attn_bf16_coop_, vk_shaders::k_attn_bf16_coop_spv, 4, sizeof(AttnPush),
++    batch.mark("attn_bf16_coop",params.q_len,params.q_heads,params.head_dim); auto& pipe = ensure_pipeline(attn_bf16_coop_, vk_shaders::k_attn_bf16_coop_spv, 4, sizeof(AttnPush),
+                                  ctx_->info().preferred_coop_subgroup_size);
+     batch.track(&pipe);
+     pipe.record_dispatch(batch.cmd(), bindings, div_up_u32(std::uint32_t(params.q_len), 64u),
+@@ -1552,7 +1554,7 @@
+   }
+   if (has_coop_mat_fp16_ && aligned16 && ctx_->info().max_shared_mem_bytes >= 57344u && params.head_dim == 128 &&
+       params.q_len >= 16 && params.kv_len >= 32) {
+-    auto& pipe = ensure_pipeline(attn_bf16_coop_d128_, vk_shaders::k_attn_bf16_coop_d128_spv, 4, sizeof(AttnPush),
++    batch.mark("attn_bf16_coop_d128",params.q_len,params.q_heads,params.head_dim); auto& pipe = ensure_pipeline(attn_bf16_coop_d128_, vk_shaders::k_attn_bf16_coop_d128_spv, 4, sizeof(AttnPush),
+                                  ctx_->info().preferred_coop_subgroup_size);
+     batch.track(&pipe);
+     pipe.record_dispatch(batch.cmd(), bindings, div_up_u32(std::uint32_t(params.q_len), 64u),
+@@ -1562,7 +1564,7 @@
+   }
+   if (has_coop_mat_fp16_ && aligned16 && ctx_->info().max_shared_mem_bytes >= 46080u && params.head_dim == 256 &&
+       params.q_len >= 16 && params.kv_len >= 16) {
+-    auto& pipe = ensure_pipeline(attn_bf16_coop_d256_, vk_shaders::k_attn_bf16_coop_d256_spv, 4, sizeof(AttnPush),
++    batch.mark("attn_bf16_coop_d256",params.q_len,params.q_heads,params.head_dim); auto& pipe = ensure_pipeline(attn_bf16_coop_d256_, vk_shaders::k_attn_bf16_coop_d256_spv, 4, sizeof(AttnPush),
+                                  ctx_->info().preferred_coop_subgroup_size);
+     batch.track(&pipe);
+     pipe.record_dispatch(batch.cmd(), bindings, div_up_u32(std::uint32_t(params.q_len), 16u),
+@@ -1571,7 +1573,7 @@
+     return;
+   }
+ #endif
+-  auto& pipe = ensure_pipeline(attn_bf16_, vk_shaders::k_attn_bf16_spv, 4, sizeof(AttnPush));
++  batch.mark("attn_bf16",params.q_len,params.q_heads,params.head_dim); auto& pipe = ensure_pipeline(attn_bf16_, vk_shaders::k_attn_bf16_spv, 4, sizeof(AttnPush));
+   batch.track(&pipe);
+   pipe.record_dispatch(batch.cmd(), bindings, div_up_u32(std::uint32_t(params.q_len), 16u),
+                        std::uint32_t(params.q_heads), std::uint32_t(batch_count), &pc, sizeof(pc),
+--- a/native/tests/vk/vk_ops.cpp
++++ b/native/tests/vk/vk_ops.cpp
+@@ -507,6 +507,31 @@
+   std::vector<std::uint16_t> got(ref.size());
+   dc.download(ctx, got.data(), got.size() * 2);
+   check_close_bf16(label, got, ref, 0.12, 0.008);
++
++  if (n==256 && cols_k==128) {
++    for(auto& u:b_packed) u=((u&0x0f0f0f0fu)<<4)|((u&0xf0f0f0f0u)>>4);
++    std::vector<float> ext(bs_words+n+cols_k);
++    auto* packed=reinterpret_cast<unsigned char*>(ext.data());
++    size_t ix=0;
++    for(int a0=0;a0<n;a0+=128) for(int b0=0;b0<blocks_per_row;b0+=4)
++      for(int r=0;r<32;r++) for(int h=0;h<4;h++) for(int t=0;t<4;t++)
++        packed[ix++]=bscales[(a0+r+32*h)*blocks_per_row+b0+t];
++    for(int c=0;c<n;c++) ext[bs_words+c]=k_global_scale*(c<128?0.5f:1.5f);
++    for(int i=0;i<cols_k;i++) ext[bs_words+n+i]=i%2?1.25f:0.75f;
++    for(int r=0;r<m;r++) for(int c=0;c<n;c++){
++      double acc=0;
++      for(int i=0;i<cols_k;i++)
++        acc+=unpack_bf16(a[r*cols_k+i])*double(decode_e2m1_ref(codes[c*cols_k+i]))*
++          tela::host_dtype::e4m3_to_float(bscales[c*blocks_per_row+i/16])*ext[bs_words+n+i];
++      ref[r*n+c]=acc*ext[bs_words+c];
++    }
++    Buffer de(ctx,ext.size()*4,MemoryUsage::device_local);
++    de.upload(ctx,ext.data(),ext.size()*4);
++    db.upload(ctx,b_packed.data(),b_packed.size()*4);
++    k.gemm_nvfp4(ctx,da,db,de,-1.0f,nullptr,dc,m,n,cols_k);
++    dc.download(ctx,got.data(),got.size()*2);
++    check_close_bf16("Comfy NVFP4 tiled split scales",got,ref,0.12,0.008);
++  }
+ }
+ 
+ void test_gemm_fp16_and_coop(Context& ctx, Kernels& k, std::mt19937& rng) {
+@@ -2208,6 +2233,7 @@
+   test_gemm_int4(ctx, kernels, rng, 21, 64, 64, 32, false, "gemm_int4 g=32 21x64x64");
+   test_gemm_int4(ctx, kernels, rng, 13, 34, 72, 16, true, "gemm_int4 g=16 13x34x72+bias");
+   test_gemm_int4(ctx, kernels, rng, 9, 18, 18, 6, true, "gemm_int4 odd-k 9x18x18+bias");
++  { auto copy=rng; test_gemm_nvfp4(ctx,kernels,copy,19,256,128,false,"NVFP4 control"); }
+   test_gemm_nvfp4(ctx, kernels, rng, 19, 64, 64, false, "gemm_nvfp4 19x64x64");
+   test_gemm_nvfp4(ctx, kernels, rng, 11, 34, 48, true, "gemm_nvfp4 11x34x48+bias");
+   test_gemm_nvfp4(ctx, kernels, rng, 7, 16, 18, true, "gemm_nvfp4 odd-k 7x16x18+bias");
+--- a/native/src/core/vk.h
++++ b/native/src/core/vk.h
+@@ -426,6 +426,13 @@
+   void track(ComputePipeline* pipeline);
+   void keep_alive(Buffer buf);
+   void submit();
++  void drain();
++  void mark(const char* name, int m=0,int n=0,int k=0);
++ private:
++  VkQueryPool perf_pool=VK_NULL_HANDLE;
++  unsigned perf_n=0;
++  struct Perf {const char* name; int m,n,k;} perf[64];
++ public:
+   void submit_async();
+   bool active() const noexcept { return active_; }
+ 
+--- a/native/src/core/vk.cpp
++++ b/native/src/core/vk.cpp
+@@ -1,3 +1,6 @@
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
+ #include "core/vk.h"
+ 
+ #include "core/os.h"
+@@ -1765,7 +1768,21 @@
+   active_ = true;
+ }
+ 
++void Batch::mark(const char* name,int m,int n,int k) {
++  if (!std::getenv("H3_TIMES") || perf_n>=63) return;
++  if(!perf_pool){
++    VkQueryPoolCreateInfo q{};
++    q.sType=VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO;
++    q.queryType=VK_QUERY_TYPE_TIMESTAMP;
++    q.queryCount=64;
++    TELA_VK_CHECK(vkCreateQueryPool(ctx_.device(),&q,nullptr,&perf_pool));
++    vkCmdResetQueryPool(cmd(),perf_pool,0,64);
++  }
++  perf[perf_n]={name,m,n,k};
++  vkCmdWriteTimestamp(cmd(),VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,perf_pool,perf_n++);
++}
+ Batch::~Batch() noexcept {
++  if(perf_pool)vkDestroyQueryPool(ctx_.device(),perf_pool,nullptr);
+   if (active_) {
+     active_ = false;
+     ctx_.abort_commands();
+@@ -1837,7 +1854,15 @@
+   tracked_.clear();
+ }
+ 
++void Batch::drain() {
++  if (timer_) { barrier(); return; }
++  submit();
++  ctx_.begin_commands();
++  active_ = true;
++}
++
+ void Batch::submit() {
++  if(active_ && perf_n)mark("end");
+   if (!active_) return;
+   if (timer_ && timer_->valid()) timer_->end(ctx_.command_buffer());
+   cmd_barrier(ctx_.command_buffer(), VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
+@@ -1848,7 +1873,19 @@
+   active_ = false;
+   bound_pipeline_ = VK_NULL_HANDLE;
+   try {
++    auto t0=std::chrono::steady_clock::now();
+     ctx_.submit_and_wait();
++    if(perf_n){
++      double wall=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t0).count();
++      uint64_t times[64]={};
++      TELA_VK_CHECK(vkGetQueryPoolResults(ctx_.device(),perf_pool,0,perf_n,sizeof(times),times,8,VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WAIT_BIT));
++      for(unsigned i=0;i+1<perf_n;i++){
++        auto &p=perf[i];
++        std::fprintf(stderr,"GPU %s %d %d %d %.6f\n",p.name,p.m,p.n,p.k,double(times[i+1]-times[i])*ctx_.info().timestamp_period_ns/1e6);
++      }
++      std::fprintf(stderr,"WAIT %.4f\n",wall);
++      perf_n=0;
++    }
+   } catch (...) {
+     finish_tracks();
+     keep_alive_.clear();
+--- a/native/src/models/h3/vk.cpp
++++ b/native/src/models/h3/vk.cpp
+@@ -1,3 +1,5 @@
++#include <cstdio>
++#include <cstdlib>
+ #include "models/h3/vk.h"
+ 
+ #include "core/dtype.h"
+@@ -322,7 +324,7 @@
+     }
+     auto sc = arena.scope();
+     const vk::BufferBinding x_rot = arena.alloc(std::size_t(rows) * std::size_t(lin.in_features) * 2u);
+-    ops.record_convrot256_bf16(b, x, x_rot, rows, lin.in_features);
++    b.mark("convrot",rows,lin.in_features); ops.record_convrot256_bf16(b, x, x_rot, rows, lin.in_features);
+     b.barrier();
+     lin.record(b, ops, x_rot, y, rows, &arena);
+   } else {
+@@ -1268,11 +1270,12 @@
+     const auto qnw = vk_ops::whole(blk.q_norm_w);
+     const auto knw = vk_ops::whole(blk.k_norm_w);
+     const auto n2w = vk_ops::whole(blk.norm2_w);
++    if(std::getenv("H3_TIMES"))std::fprintf(stderr,"BLOCK %d %d %d %d\n",int(bi),l_total,d,ffn);
+     const bool split_subblocks = (l_total > 2048);
+ 
+     std::optional<vk::Batch> b;
+     b.emplace(ctx);
+-    blk.adaln_proj.record(*b, ops, curve_b, mod_b, n_t, &arena);
++    b->mark("norm1"); blk.adaln_proj.record(*b, ops, curve_b, mod_b, n_t, &arena);
+     b->barrier();
+     record_mod_norm(*b, n1w, 0, 1);
+     b->barrier();
+@@ -1287,7 +1290,7 @@
+     qsp.eps = cfg_.rms_eps;
+     qsp.qk_rmsnorm = true;
+     qsp.apply_rope = (rot_pairs > 0);
+-    ops.record_qkv_split_bf16(*b, qkv, rot_pairs > 0 ? &rope_b : nullptr, qb, kb, vb, qsp, &qnw, &knw);
++    b->mark("rope"); ops.record_qkv_split_bf16(*b, qkv, rot_pairs > 0 ? &rope_b : nullptr, qb, kb, vb, qsp, &qnw, &knw);
+     b->barrier();
+     const vk_ops::AttnParams ap{l_total, l_total, cfg_.heads, cfg_.heads, cfg_.head_dim, 0.0f, false};
+     if (opts.spark && opts.spark->enabled) ops.record_attn_spark_bf16(*b, qb, kb, vb, ao, ap, *opts.spark);
+@@ -1302,17 +1305,17 @@
+       b->barrier();
+     }
+ 
+-    record_mod_res_norm(*b, n2w, 3, 4, 2);
++    b->mark("resnorm"); record_mod_res_norm(*b, n2w, 3, 4, 2);
+     b->barrier();
+     if (blk.is_w4a4) blk.fc1_w4.record(*b, ops, arena, u, gu, l_total);
+     else record_linear_opt_convrot(*b, ops, arena, blk.fc1_lin, blk.fc1_convrot, u, gu, l_total);
+     b->barrier();
+-    ops.record_swiglu_bf16(*b, gu, mid, l_total, ffn);
++    b->mark("swiglu"); ops.record_swiglu_bf16(*b, gu, mid, l_total, ffn);
+     b->barrier();
+     if (blk.is_w4a4) blk.fc2_w4.record(*b, ops, arena, mid, po, l_total);
+     else record_linear_opt_convrot(*b, ops, arena, blk.fc2_lin, blk.fc2_convrot, mid, po, l_total);
+     b->barrier();
+-    record_mod_gate_add(*b, 5);
++    b->mark("resid2"); record_mod_gate_add(*b, 5);
+     if (l_total > 1024) b->submit();
+     else b->submit_async();
+     if (opts.on_block) {
