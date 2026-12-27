@@ -10,9 +10,9 @@
 
 [Compare 13 RTX 3060 and DGX Spark pairs in Framevote 006](https://framevote.nabe2030.workers.dev/?round=006&lang=en). These separate standard renders also differ in text encoder precision.
 
-## AMD Ryzen AI Max+ 395 · 108.12 seconds for a clip with sound
+## AMD Ryzen AI Max+ 395 · identical video and audio on two tela-rocm releases
 
-Our **local tela-rocm port took 108.12 s** on the integrated Radeon 8060S, compared with **215.51 s for ComfyUI ROCm** on the same machine. Both timings include startup and saving. One seed, 56 frames, with text weight packing included for HIP.
+On Linux with the integrated Radeon 8060S, our **v0.6.1-rocm.1 port took 110.68 s with an empty weight cache and 110.38 s and 103.13 s on reuse**. The previous port took 108.12 s on its first run. Our earlier ComfyUI ROCm run took 215.51 s on the same machine. Times include startup and saving 56 frames with sound.
 
 [What changed on gfx1151](experiments/ryzen-ai/README.md) · [Measurements](experiments/ryzen-ai/results.csv)
 

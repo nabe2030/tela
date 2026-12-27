@@ -7,3 +7,6 @@ HIP linear + attention,hit,off,42,103.123,22.86,85,56,24,32000,f453a59513edc02b9
 HIP linear only,hit,off,42,168.565,22.87,84,56,24,32000,f453a59513edc02b9bdb6724c61e4c1578fd64dfca5dd1a5fe7bdc7fa3e24e76
 HIP linear + attention,hit,off,42,103.361,22.86,88,56,24,32000,f453a59513edc02b9bdb6724c61e4c1578fd64dfca5dd1a5fe7bdc7fa3e24e76
 HIP linear + attention,hit,on,42,102.868,22.86,87,56,24,32000,bdf0ff8d3119815972be0cb7751713355f879192068d2ddcebfe590c5846d1c0
+HIP linear + attention v0.6.1-rocm.1,created,off,42,110.684,22.86,76,56,24,32000,f06d85607c098e74d0deac7993aa92199cc1bd21cdecf358fee3d2c40dc74a14
+HIP linear + attention v0.6.1-rocm.1,hit,off,42,110.385,22.86,80,56,24,32000,f06d85607c098e74d0deac7993aa92199cc1bd21cdecf358fee3d2c40dc74a14
+HIP linear + attention v0.6.1-rocm.1,hit,off,42,103.126,22.86,84,56,24,32000,f06d85607c098e74d0deac7993aa92199cc1bd21cdecf358fee3d2c40dc74a14

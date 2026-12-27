@@ -10,9 +10,9 @@
 
 [Framevote 006でRTX 3060とDGX Sparkの13組を見比べる](https://framevote.nabe2030.workers.dev/?round=006&lang=ja)。別途生成した標準設定の動画で、テキストエンコーダーの精度も異なります。
 
-## AMD Ryzen AI Max+ 395 · 音声付き動画を108.12秒で生成
+## AMD Ryzen AI Max+ 395 · tela-rocm v0.6.1 でも映像と音声が一致
 
-Radeon 8060S 向けに独自移植した **tela-rocm は108.12秒、ComfyUI ROCm は215.51秒**。同じマシンで起動から保存までを測定しました。シードは1種類です。どちらも56フレームで、HIP 版では重みの変換時間も含みます。
+Linux の Radeon 8060S で、独自に移植した **v0.6.1-rocm.1 は初回110.68秒、重みのキャッシュ利用時は110.38秒と103.13秒**でした。旧版の初回は108.12秒、同じマシンで過去に測定した ComfyUI ROCm は215.51秒です。起動から音声付き56フレームの保存までを測りました。
 
 [高速化の仕組みと検証結果](experiments/ryzen-ai/README.ja.md) · [測定値](experiments/ryzen-ai/results.csv)
 

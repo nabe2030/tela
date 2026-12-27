@@ -1,6 +1,26 @@
-# MiniMax H3 on Ryzen AI Max+ 395 · 215.51 s → 108.12 s
+# MiniMax H3 on Ryzen AI Max+ 395 · two tela-rocm releases compared
 
-[日本語](README.ja.md) · [Project](../../README.md) · [Eight completed runs](results.csv) · [Weight hashes](weights.sha256)
+[日本語](README.ja.md) · [Project](../../README.md) · [Eleven completed runs](results.csv) · [Weight hashes](weights.sha256)
+
+## 27 December 2026 · Linux update
+
+**[v0.6.1-rocm.1](https://github.com/renatofrlopes/tela-rocm/releases/tag/v0.6.1-rocm.1) reproduced the previous release’s video and audio exactly** with our local Radeon 8060S (gfx1151) port of the community fork. Both releases used the same settings below with graph replay and prompt caching off. Each timing covers a fresh process through saving the clip. DiT time is part of the total.
+
+| Packed text weights | v0.5.26-rocm.2 | v0.6.1-rocm.1 | New DiT |
+|---|---:|---:|---:|
+| Created | 108.124 s | 110.684 s | 78.976 s |
+| Hit 1 | 103.123 s | 110.385 s | 79.445 s |
+| Hit 2 | 103.361 s | 103.126 s | 79.645 s |
+
+The two cache hits averaged 103.242 s on the previous release and 106.755 s on the new one. On the new release, loading the packed weights took 7.56 s then 4.34 s, while DiT times differed by 0.20 s. Two hits per version, one seed and uncontrolled OS caches leave the timing difference inconclusive.
+
+All three new clips matched the previous graph-off run in encoded video and audio packets, decoded frames and audio samples. The MP4 comment changed only in `tela_version`, so the file hashes differ.
+
+**W4A8 split test.** The H3 run used an INT8 DiT. We separately checked the [PR #5 fix](https://github.com/renatofrlopes/tela-rocm/pull/5) with `test_kernels_linear_w4a8`. At M = 25, 42, 65 and 129, relative L2 between one and four groups was zero. The maximum error against the reference was 0.002420 (limit 0.006). Seven selected tests exited successfully. The optional Flash golden comparison was skipped.
+
+**Reproduction notes.** The [existing patch](gfx1151/README.md) applies unchanged. The public helper is pinned to the older release. In a separate copy use `73581b2b043287d4e8e599a5117ac0303dcda194` for both checkout and build pin, and `8f8189edd2625f345e07a18c42a45272bf90a0fd` for the expected staged tree. Retain the checks. Set CC to the SDK’s clang for C and add `kernels_linear_w4a8` to the test list. We built in a Linux container using explicit relocated GCC 15 paths, ROCm SDK 10.2.0, Clang 24, CMake and Ninja.
+
+## 26 December · previous release vs ComfyUI and Vulkan
 
 **A local Linux port of tela-rocm took 108.12 seconds to generate a 2.33-second video with stereo sound.** ComfyUI on the same Radeon 8060S took 215.51 seconds. That is 49.8% less elapsed time for this prompt and seed. Both clocks include startup, model loading, generation and saving. The HIP run built its packed text-weight cache from scratch.
 
