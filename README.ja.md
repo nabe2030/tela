@@ -4,6 +4,23 @@
 
 [English](README.md) · [DGX Sparkの詳細](experiments/spark/README.md) · [RTX 4060 Tiの再現手順](experiments/4060ti/README.md) · [測定データ](experiments/4060ti/results.jsonl) · [次の検証計画](PLAN.md)
 
+## 機種から探す
+
+| 検証リポジトリ | 構成 | 主な検証内容 |
+|---|---|---|
+| [DGX Spark](https://github.com/nabe2030/tela-dgx-spark/blob/main/README.ja.md) | NVIDIA GB10 | 動画1本の生成時間、ComfyUI との比較、バージョン間の出力一致 |
+| [EVO-X2](https://github.com/nabe2030/tela-evo-x2/blob/main/README.ja.md) | Ryzen AI Max+ 395・Radeon 8060S | Linux での HIP・Vulkan、D128 Attention の高速化 |
+| [RTX 2枚構成](https://github.com/nabe2030/tela-multi-rtx/blob/main/README.ja.md) | RTX 4060 Ti 16 GB ×2 ／ RTX 3060 12 GB ×2 | 動画2本の同時生成、1枚での VRAM 上限とキャッシュ |
+
+各リポジトリから測定条件と元データをたどれます。機種間で比べる際は、起動済みサーバーでの1本、プロセス起動を含む1本、2本が両方完成するまでの時間を区別してください。
+
+**開発用フォーク**　[tela-vulkan](https://github.com/nabe2030/tela-vulkan) は ajwahab 氏の Vulkan ブランチに変更を提案するためのフォークです。[D128 シェーダーの PR](https://github.com/ajwahab/tela/pull/1) · [旧パッチの実測](experiments/ryzen-ai/optimization/README.ja.md)
+
+**動画で見比べる**　[DGX Spark で ComfyUI と tela を比較](https://framevote.nabe2030.workers.dev/?round=004&lang=ja) · [RTX 3060 と DGX Spark の13組](https://framevote.nabe2030.workers.dev/?round=006&lang=ja)
+
+<details>
+<summary>これまでの検証記事と測定結果を開く</summary>
+
 ## RTX 3060 12 GBを2枚使い、動画2本を64.77秒で生成
 
 [各GPUで別の動画を作る試験](experiments/3060/README.ja.md)では、逐次119.636秒、同時64.772秒で、処理量は1.85倍でした。再測定では逐次134.784秒、同時76.760秒でした。[1枚でのサーバー試験](experiments/3060/vram/README.ja.md)ではVRAM予算を10 GiBにすると2回目以降の中央値が59.682秒から45.175秒になり、同じプロンプトのキャッシュも使うと42.572秒になりました。
@@ -85,3 +102,5 @@ LinuxのKubernetes GPU Pod内でtela v0.5.26 cu128を使用しました。FL2VA 
 AMD EVO-X2 では[独自移植した HIP 版と Vulkan 版](experiments/ryzen-ai/README.ja.md)を検証しました。公式 CUDA 版とは別の実装です。
 
 エンジンとモデルの重みは別途入手してください。利用条件は [telaのライセンス](https://github.com/sfumato-ai/tela/blob/v0.5.26/LICENSE) と [MiniMax H3のモデルカード](https://huggingface.co/MiniMaxAI/MiniMax-H3) で確認できます。
+
+</details>

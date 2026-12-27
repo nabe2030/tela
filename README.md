@@ -4,6 +4,23 @@
 
 [日本語](README.ja.md) · [DGX Spark results](experiments/spark/README.md) · [RTX 4060 Ti setup](experiments/4060ti/README.md) · [Measurements](experiments/4060ti/results.jsonl) · [Next experiments](PLAN.md)
 
+## Browse by hardware
+
+| Research repository | Hardware | What you can compare |
+|---|---|---|
+| [DGX Spark](https://github.com/nabe2030/tela-dgx-spark) | NVIDIA GB10 | Single-clip latency, ComfyUI and output consistency across releases |
+| [EVO-X2](https://github.com/nabe2030/tela-evo-x2) | Ryzen AI Max+ 395 · Radeon 8060S | HIP and Vulkan on Linux, D128 attention optimizations |
+| [Dual RTX systems](https://github.com/nabe2030/tela-multi-rtx) | 2 × RTX 4060 Ti 16 GB or 2 × RTX 3060 12 GB | Two concurrent clips, single-card VRAM budgets and caching |
+
+Each repository links to the methods and raw measurements. Check what the timer covers before comparing systems. A warm server request, a fresh process and a pair of concurrent jobs measure different things.
+
+**Development fork** · [tela-vulkan](https://github.com/nabe2030/tela-vulkan) carries changes proposed for ajwahab’s Vulkan branch. [D128 shader PR](https://github.com/ajwahab/tela/pull/1) · [Earlier patch measurements](experiments/ryzen-ai/optimization/README.md)
+
+**Watch the clips** · [ComfyUI vs tela on DGX Spark](https://framevote.nabe2030.workers.dev/?round=004&lang=en) · [13 RTX 3060 and DGX Spark pairs](https://framevote.nabe2030.workers.dev/?round=006&lang=en)
+
+<details>
+<summary>Expand the original benchmark summaries and methods</summary>
+
 ## RTX 3060 12 GB · Two independent clips in 64.77 seconds
 
 [Two cards running separate CLI processes](experiments/3060/README.md) finished the pair in 64.772 s versus 119.636 s sequentially (1.85× throughput). A later rerun took 76.760 s versus 134.784 s. On [one card running a server](experiments/3060/vram/README.md), a 10 GiB budget cut warm latency from 59.682 to 45.175 s. Caching the repeated prompt brought it to 42.572 s.
@@ -90,3 +107,5 @@ Encoding took roughly twice as long per clip under concurrency. Sampling changed
 The [upstream release](https://github.com/sfumato-ai/tela/tree/v0.5.26#getting-started) lists DGX Spark and provides ARM64 source build instructions. The 1.75× result measures throughput across two GPUs running tela. The Spark test measures single-clip latency on one GPU.
 
 Obtain the engine and weights separately. Review the [tela license](https://github.com/sfumato-ai/tela/blob/v0.5.26/LICENSE) and [H3 model terms](https://huggingface.co/MiniMaxAI/MiniMax-H3) before use.
+
+</details>
