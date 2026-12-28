@@ -2,6 +2,8 @@
 
 [日本語](README.ja.md) · [Project](../../README.md) · [Eleven completed runs](results.csv) · [Weight hashes](weights.sha256)
 
+**29 Dec 2026 · [Radeon 8060S renders MiniMax H3 9.93× faster after tela-rocm PR #11](pr11/README.md)** · Warm median fell from 1,000.33 s to 100.74 s. All ten MP4s matched byte for byte.
+
 ## Radeon 8060S · 99.47 s with HIP and 186.22 s with Vulkan
 
 Across three seeds, mean time to save 56 frames with sound fell by 3.83% on HIP with cached packed weights and 20.39% on Vulkan. All six before/after MP4 pairs matched byte for byte.

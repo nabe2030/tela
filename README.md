@@ -4,6 +4,8 @@
 
 [日本語](README.ja.md) · [DGX Spark results](experiments/spark/README.md) · [RTX 4060 Ti setup](experiments/4060ti/README.md) · [Measurements](experiments/4060ti/results.jsonl) · [Next experiments](PLAN.md)
 
+**29 Dec 2026 · [Radeon 8060S renders MiniMax H3 9.93× faster after tela-rocm PR #11](experiments/ryzen-ai/pr11/README.md)** · Warm median fell from 1,000.33 s to 100.74 s. All ten MP4s matched byte for byte.
+
 ## Browse by hardware
 
 **28 Dec 2026 · [RTX 3060 follow-up](experiments/3060/vram/README.md#dit-reload)** — A separate trace measured a 14.509 s median DiT reload on the next request, close to the 14.495 s warm latency gap in the official build. [Upstream discussion](https://github.com/sfumato-ai/tela/issues/574#issuecomment-8138023563)

@@ -4,6 +4,8 @@
 
 [English](README.md) · [DGX Sparkの詳細](experiments/spark/README.md) · [RTX 4060 Tiの再現手順](experiments/4060ti/README.md) · [測定データ](experiments/4060ti/results.jsonl) · [次の検証計画](PLAN.md)
 
+**2026年12月29日 · [tela-rocm PR #11 がマージ。Radeon 8060S で MiniMax H3 の生成が9.93倍に](experiments/ryzen-ai/pr11/README.ja.md)**　キャッシュ利用時の中央値は1,000.33秒から100.74秒へ。全10本のMP4が音声込みで完全一致しました。
+
 ## 機種から探す
 
 **2026年12月28日 · [RTX 3060の追試](experiments/3060/vram/README.ja.md#dit再読み込み)**　公式版で測った2回目以降の生成時間の差は14.495秒。別の診断版で、次のリクエスト時にDiTを再読み込みする時間は中央値14.509秒でした。[本家への報告](https://github.com/sfumato-ai/tela/issues/574#issuecomment-8138023563)
