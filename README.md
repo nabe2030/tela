@@ -6,6 +6,8 @@
 
 ## Browse by hardware
 
+**28 Dec 2026 · [RTX 3060 follow-up](experiments/3060/vram/README.md#dit-reload)** — A separate trace measured a 14.509 s median DiT reload on the next request, close to the 14.495 s warm latency gap in the official build. [Upstream discussion](https://github.com/sfumato-ai/tela/issues/574#issuecomment-8138023563)
+
 | Research repository | Hardware | What you can compare |
 |---|---|---|
 | [DGX Spark](https://github.com/nabe2030/tela-dgx-spark) | NVIDIA GB10 | Single-clip latency, ComfyUI and output consistency across releases |

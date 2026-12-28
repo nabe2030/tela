@@ -6,6 +6,8 @@
 
 ## 機種から探す
 
+**2026年12月28日 · [RTX 3060の追試](experiments/3060/vram/README.ja.md#dit再読み込み)**　公式版で測った2回目以降の生成時間の差は14.495秒。別の診断版で、次のリクエスト時にDiTを再読み込みする時間は中央値14.509秒でした。[本家への報告](https://github.com/sfumato-ai/tela/issues/574#issuecomment-8138023563)
+
 | 検証リポジトリ | 構成 | 主な検証内容 |
 |---|---|---|
 | [DGX Spark](https://github.com/nabe2030/tela-dgx-spark/blob/main/README.ja.md) | NVIDIA GB10 | 動画1本の生成時間、ComfyUI との比較、バージョン間の出力一致 |

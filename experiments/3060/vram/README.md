@@ -4,6 +4,21 @@
 
 On one RTX 3060, lowering the VRAM budget from automatic to 10 GiB **cut median warm latency from 59.682 to 45.175 seconds** with prompt caching off. That is a 24.3% reduction. Reusing an identical prompt with caching on brought the median to **42.572 seconds**, 28.7% below the uncached automatic setting. The matching video and audio hashes cover four specific seeds in this server test.
 
+## DiT reload
+
+**28 Dec 2026 follow-up.** On one Linux RTX 3060 12 GB, we repeated the same workload with the official v0.6.1 cu128 server and the encode cache off. We started a fresh server for each setting in three rounds (auto first, 10 GiB first, auto first). Each server ran seed 43 first, followed by 45, 48 and 50. The nine warm requests per setting shared state within each server. The 24 renders below are separate from the original 40 requests.
+
+| VRAM budget | Warm median per round (s) | Pooled warm median (s) | Peak sampled VRAM (MiB) |
+|---|---|---:|---:|
+| Auto | 59.839 / 59.485 / 59.668 | 59.668 | 11,373 |
+| 10 GiB | 44.976 / 45.177 / 45.179 | 45.173 | 9,895 |
+
+The warm gap was **14.495 s (24.3%)**. We traced eight more renders in a separate sm_86 build of [f606750](https://github.com/sfumato-ai/tela/commit/f606750be9eb8a3dc5a6f14f314ebca2c767b374). Auto discarded the DiT before decoding, starting with the first request. Discard took 0.63–0.66 s. The **next** three requests spent 15.265, 14.498 and 14.509 s reloading it. The median of 14.509 s covers the entire host-side call. We could not isolate PCIe transfer time.
+
+At the [pre-decode check](https://github.com/sfumato-ai/tela/blob/v0.6.1/native/src/models/h3/pipeline.cpp#L1331-L1348), auto estimated 2,828.7 MiB of scratch space, above the existing 1,187.5 MiB arena. At 10 GiB, both the estimate (436.2 MiB) and the eventual streamed plan (595.0 MiB) fit. No full reload occurred. The eviction decision precedes final plan selection, so changing only the later step could leave the delay in place.
+
+All 32 outputs matched the earlier same-seed decoded video and audio hashes. We tested no fix and did not reproduce the Windows case in [#578](https://github.com/sfumato-ai/tela/issues/578). [Trace details and discussion in #574](https://github.com/sfumato-ai/tela/issues/574#issuecomment-8138023563)
+
 ## The first request hides the difference
 
 Each row starts a fresh [tela v0.6.1](https://github.com/sfumato-ai/tela/releases/tag/v0.6.1) cu128 server. Startup ends at readiness. The next four times measure request submission through completion, before fetching or checking the file. Times are seconds.
