@@ -6,6 +6,14 @@
 
 **2026年12月29日 · [tela-rocm PR #11 がマージ。Radeon 8060S で MiniMax H3 の生成が9.93倍に](experiments/ryzen-ai/pr11/README.ja.md)**　キャッシュ利用時の中央値は1,000.33秒から100.74秒へ。全10本のMP4が音声込みで完全一致しました。
 
+## DGX Spark で検証した tela v0.6.3 の変更点
+
+tela v0.6.3 では画像の生成途中にプレビューを確認でき、LoRA を適用するノイズ量の範囲とブロックを指定できます。 DGX Spark で MiniMax H3 の動画を生成すると、13本すべてが v0.6.2 と音声込みでバイト単位で一致しました。横長107フレーム9本の生成時間の中央値は 47.454 秒から 47.492 秒になりました。差は38ミリ秒で、完了確認の間隔（250ミリ秒）を下回りました。
+
+[**ComfyUI と月の妖精のダンスを見比べる · 007**](https://framevote.nabe2030.workers.dev/?round=007&lang=ja) · [前版と新版を確認する · 008](https://framevote.nabe2030.workers.dev/?round=008&lang=ja) · [テスト内容と実測値](experiments/spark/v0.6.3/README.ja.md)
+
+[![Framevote 007 · Moon Fairy](experiments/spark/v0.6.3/moon-007.jpg)](https://framevote.nabe2030.workers.dev/?round=007&lang=ja)
+
 ## 機種から探す
 
 **2026年12月28日 · [RTX 3060の追試](experiments/3060/vram/README.ja.md#dit再読み込み)**　公式版で測った2回目以降の生成時間の差は14.495秒。別の診断版で、次のリクエスト時にDiTを再読み込みする時間は中央値14.509秒でした。[本家への報告](https://github.com/sfumato-ai/tela/issues/574#issuecomment-8138023563)

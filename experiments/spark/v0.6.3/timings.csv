@@ -1,0 +1,14 @@
+case,seed,phase_tela,v062_ready_s,v063_ready_s,v062_s,v063_s,comfy_archived_s,mp4_equal,video_equal,pcm_equal
+0,43,first,9.31,9.563,22.357,22.605,52.432,True,True,True
+0,45,first,8.056,10.808,22.352,22.617,59.392,True,True,True
+0,48,warm,9.31,9.563,22.621,22.598,48.282,True,True,True
+1,43,first,10.549,10.793,47.447,47.44,107.978,True,True,True
+1,45,first,10.548,9.541,47.486,47.691,100.945,True,True,True
+1,48,warm,10.549,10.793,47.224,47.437,101.657,True,True,True
+2,43,first,9.547,9.541,47.976,47.979,107.415,True,True,True
+2,45,first,9.543,10.794,47.684,47.983,102.184,True,True,True
+2,48,warm,9.547,9.541,47.507,47.492,102.792,True,True,True
+3,43,first,10.548,10.546,47.438,47.492,108.695,True,True,True
+3,45,first,10.548,9.794,47.454,47.469,102.413,True,True,True
+3,48,warm,10.548,10.546,47.236,47.197,100.989,True,True,True
+4,45,first,9.549,10.798,48.45,48.53,113.767,True,True,True

@@ -6,6 +6,14 @@
 
 **29 Dec 2026 · [Radeon 8060S renders MiniMax H3 9.93× faster after tela-rocm PR #11](experiments/ryzen-ai/pr11/README.md)** · Warm median fell from 1,000.33 s to 100.74 s. All ten MP4s matched byte for byte.
 
+## What changed in tela v0.6.3 on DGX Spark?
+
+tela v0.6.3 adds live image previews and lets you choose when and where a LoRA applies. On DGX Spark, all 13 MiniMax H3 MP4s matched v0.6.2 byte for byte. Median request time for nine 107-frame landscape clips was 47.492 s, compared with 47.454 s on v0.6.2. The 38 ms gap is smaller than our 250 ms polling interval.
+
+[**Compare the Moon Fairy dance with ComfyUI · 007**](https://framevote.nabe2030.workers.dev/?round=007&lang=en) · [Check the version pair · 008](https://framevote.nabe2030.workers.dev/?round=008&lang=en) · [Tests and timings](experiments/spark/v0.6.3/README.md)
+
+[![Framevote 007 · Moon Fairy](experiments/spark/v0.6.3/moon-007.jpg)](https://framevote.nabe2030.workers.dev/?round=007&lang=en)
+
 ## Browse by hardware
 
 **28 Dec 2026 · [RTX 3060 follow-up](experiments/3060/vram/README.md#dit-reload)** — A separate trace measured a 14.509 s median DiT reload on the next request, close to the 14.495 s warm latency gap in the official build. [Upstream discussion](https://github.com/sfumato-ai/tela/issues/574#issuecomment-8138023563)
