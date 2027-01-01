@@ -123,3 +123,7 @@ The [upstream release](https://github.com/sfumato-ai/tela/tree/v0.5.26#getting-s
 Obtain the engine and weights separately. Review the [tela license](https://github.com/sfumato-ai/tela/blob/v0.5.26/LICENSE) and [H3 model terms](https://huggingface.co/MiniMaxAI/MiniMax-H3) before use.
 
 </details>
+
+## License
+
+Original benchmark reports, measurements and scripts in this repository are available under the [Apache License 2.0](LICENSE) unless otherwise marked. Third-party materials retain their own terms. The [gfx1151](experiments/ryzen-ai/gfx1151/LICENSE) and [optimization](experiments/ryzen-ai/optimization/LICENSE) directories carry separate Business Source License 1.1 terms. The root license does not cover the upstream tela engine or model weights.
