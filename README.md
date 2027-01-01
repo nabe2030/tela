@@ -4,6 +4,8 @@
 
 [日本語](README.ja.md) · [DGX Spark results](experiments/spark/README.md) · [RTX 4060 Ti setup](experiments/4060ti/README.md) · [Measurements](experiments/4060ti/results.jsonl) · [Next experiments](PLAN.md)
 
+**2 Jan 2027 · [tela v0.6.4 on DGX Spark](experiments/spark/v0.6.4/README.md)** · All 13 MiniMax H3 clips differed from v0.6.3 after video decoding. Every audio sample matched. Median request time for nine long landscape clips went from 47.492 s to 47.222 s. [See the scene comparisons, timings and one failed cancellation test](experiments/spark/v0.6.4/README.md).
+
 **29 Dec 2026 · [Radeon 8060S renders MiniMax H3 9.93× faster after tela-rocm PR #11](experiments/ryzen-ai/pr11/README.md)** · Warm median fell from 1,000.33 s to 100.74 s. All ten MP4s matched byte for byte.
 
 ## What changed in tela v0.6.3 on DGX Spark?
