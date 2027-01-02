@@ -4,6 +4,8 @@
 
 [English](README.md) · [DGX Sparkの詳細](experiments/spark/README.md) · [RTX 4060 Tiの再現手順](experiments/4060ti/README.md) · [測定データ](experiments/4060ti/results.jsonl) · [次の検証計画](PLAN.md)
 
+**2027年1月2日 · [RTX 3060を2枚使って1344×768の動画を同時生成](experiments/3060/README.ja.md#v064-dual)**　tela v0.6.4で2本を生成する時間は、1枚で219.28秒、2枚で113.98秒。処理能力は1.92倍で、両seedともデコード後の映像と音声が一致しました。[グラフ](experiments/3060/v064-dual.png) · [CSV](experiments/3060/v064-dual.csv)
+
 **2026年12月29日 · [tela-rocm PR #11 がマージ。Radeon 8060S で MiniMax H3 の生成が9.93倍に](experiments/ryzen-ai/pr11/README.ja.md)**　キャッシュ利用時の中央値は1,000.33秒から100.74秒へ。全10本のMP4が音声込みで完全一致しました。
 
 ## DGX Spark で検証した tela v0.6.3 の変更点
@@ -33,7 +35,7 @@ tela v0.6.3 では画像の生成途中にプレビューを確認でき、LoRA 
 <details>
 <summary>これまでの検証記事と測定結果を開く</summary>
 
-## RTX 3060 12 GBを2枚使い、動画2本を64.77秒で生成
+## RTX 3060 12 GBを2枚使い、864×480の動画2本を64.77秒で生成
 
 [各GPUで別の動画を作る試験](experiments/3060/README.ja.md)では、逐次119.636秒、同時64.772秒で、処理量は1.85倍でした。再測定では逐次134.784秒、同時76.760秒でした。[1枚でのサーバー試験](experiments/3060/vram/README.ja.md)ではVRAM予算を10 GiBにすると2回目以降の中央値が59.682秒から45.175秒になり、同じプロンプトのキャッシュも使うと42.572秒になりました。
 

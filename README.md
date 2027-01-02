@@ -4,6 +4,8 @@
 
 [日本語](README.ja.md) · [DGX Spark results](experiments/spark/README.md) · [RTX 4060 Ti setup](experiments/4060ti/README.md) · [Measurements](experiments/4060ti/results.jsonl) · [Next experiments](PLAN.md)
 
+**2 Jan 2027 · [Two RTX 3060s at 1344×768](experiments/3060/README.md#v064-dual)** · With tela v0.6.4, two clips took 219.28 s on one card and 113.98 s on two (1.92× throughput). Decoded video and audio matched for both seeds. [Chart](experiments/3060/v064-dual.png) · [CSV](experiments/3060/v064-dual.csv)
+
 **2 Jan 2027 · [tela v0.6.4 on DGX Spark](experiments/spark/v0.6.4/README.md)** · All 13 MiniMax H3 clips differed from v0.6.3 after video decoding. Every audio sample matched. Median request time for nine long landscape clips went from 47.492 s to 47.222 s. [See the scene comparisons, timings and one failed cancellation test](experiments/spark/v0.6.4/README.md).
 
 **29 Dec 2026 · [Radeon 8060S renders MiniMax H3 9.93× faster after tela-rocm PR #11](experiments/ryzen-ai/pr11/README.md)** · Warm median fell from 1,000.33 s to 100.74 s. All ten MP4s matched byte for byte.
@@ -35,7 +37,7 @@ Each repository links to the methods and raw measurements. Check what the timer 
 <details>
 <summary>Expand the original benchmark summaries and methods</summary>
 
-## RTX 3060 12 GB · Two independent clips in 64.77 seconds
+## RTX 3060 12 GB · Two independent 864×480 clips in 64.77 seconds
 
 [Two cards running separate CLI processes](experiments/3060/README.md) finished the pair in 64.772 s versus 119.636 s sequentially (1.85× throughput). A later rerun took 76.760 s versus 134.784 s. On [one card running a server](experiments/3060/vram/README.md), a 10 GiB budget cut warm latency from 59.682 to 45.175 s. Caching the repeated prompt brought it to 42.572 s.
 
